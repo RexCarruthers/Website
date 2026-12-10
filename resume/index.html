@@ -111,6 +111,7 @@
   .role { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 4px; }
   .role-title { font-weight: 500; }
   .role-project { color: var(--muted); font-size: 14px; margin-top: -1px; }
+  .blurb { margin: 8px 0 0; font-size: 14px; line-height: 1.55; max-width: 68ch; }
   ul.bullets { margin: 10px 0 0; padding-left: 18px; }
   ul.bullets li { margin-bottom: 4px; }
   ul.bullets li::marker { color: var(--accent); }
@@ -173,13 +174,14 @@
   .ref-role { color: var(--muted); }
   .ref-contact { margin-top: 8px; display: grid; gap: 2px; }
   .ref-contact a { font-size: 13px; overflow-wrap: anywhere; }
-  @media (min-width: 761px) { .ref { padding: 14px; } .ref-contact a { overflow-wrap: normal; white-space: nowrap; } }
+  @media print, (min-width: 761px) { .ref { padding: 14px; } .ref-contact a { overflow-wrap: normal; white-space: nowrap; } }
   .ref-onrequest { color: var(--muted); font-style: italic; margin-top: 8px; }
 
+  .print-only { display: none; }
   footer { margin-top: 8px; color: var(--muted); font-size: 12px; text-align: right; }
 
   /* ---------- Phone layout ---------- */
-  @media (max-width: 760px) {
+  @media screen and (max-width: 760px) {
     body { font-size: 16px; }
     .toolbar-inner { padding: 10px 12px; gap: 8px; }
     .jump { display: flex; gap: 0; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
@@ -199,7 +201,7 @@
     section { margin-bottom: 30px; }
     .role, .edu-top { flex-direction: column; gap: 0; }
     .tags li { font-size: 14px; padding: 4px 10px; }
-    .proj, .role-project, .edu-inst, .edu-note, .ref { font-size: 15px; }
+    .proj, .role-project, .edu-inst, .edu-note, .ref, .blurb { font-size: 15px; }
     .proj-client { font-size: 14px; }
     details.projects summary { font-size: 14px; min-height: 40px; }
     .refs { grid-template-columns: 1fr; }
@@ -207,14 +209,17 @@
 
   /* ---------- Print / Save as PDF ---------- */
   @media print {
-    @page { size: A4; margin: 12mm 13mm; }
+    /* Zero page margin stops the browser adding its own date/URL/page-number
+       headers and footers; the white space comes from padding on .page instead. */
+    @page { size: A4; margin: 0; }
     :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
       --bg: #fff; --paper: #fff; --ink: #1b2220; --muted: #5d6764; --rule: #e2ded6;
       --accent: #0e6b5b; --accent-soft: #e3f0ec; --shadow: none; color-scheme: light;
     }
     body { font-size: 9.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .toolbar { display: none; }
-    .page { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+    .page { max-width: none; margin: 0; padding: 12mm 13mm; border-radius: 0; box-shadow: none;
+            -webkit-box-decoration-break: clone; box-decoration-break: clone; }
     header { padding-bottom: 18px; margin-bottom: 22px; }
     h1 { font-size: 28pt; }
     .summary { font-size: 10.5pt; }
@@ -235,6 +240,7 @@
     .cols { grid-template-columns: minmax(0,1fr) 200px; gap: 30px; }
     .portfolio-item { margin-bottom: 9px; }
     .portfolio-item p { font-size: 9pt; line-height: 1.45; }
+    .blurb { font-size: 9pt; line-height: 1.45; margin-top: 4px; }
     details.projects { margin-top: 2px; }
     details.projects summary { min-height: 0; padding: 0; }
     .entry { margin-bottom: 12px; }
@@ -245,6 +251,21 @@
     .ref-contact { margin-top: 3px; gap: 0; }
     .ref-contact a { font-size: 8.5pt; overflow-wrap: normal; }
     footer { display: none; }
+    /* PDF layout: references under Experience, licences start page 2 */
+    .print-only { display: block; }
+    aside .s-references { display: none; }
+    .s-licences { break-before: page; }
+    .s-references-print .refs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .s-references-print .ref { border-bottom: 0; padding: 0; }
+    .s-references-print .ref-role br { display: block; }
+    .s-references-print .ref-co::before { content: none; }
+    .s-references-print .ref-contact a { font-size: 8pt; overflow-wrap: normal; white-space: normal; }
+    .s-references-print .refs { gap: 12px; }
+    .s-references-print .ref-role { font-size: 8pt; line-height: 1.35; }
+    .s-references-print .ref-contact { margin-top: 2px; }
+    .s-references-print .ref-contact a { font-size: 7.5pt; line-height: 1.35; }
+    .role { margin-top: 2px; }
+    .entry { margin-bottom: 10px; }
   }
 </style>
 </head>
@@ -282,7 +303,7 @@ const SETTINGS = {
   publicMode: true,
   // true = project lists under each job start expanded.
   projectsOpen: false,
-  lastUpdated: "October 2026"
+  lastUpdated: "December 2026"
 };
 
 const RESUME = {
@@ -296,22 +317,20 @@ const RESUME = {
     //                 { label: "GitHub",   url: "https://github.com/your-name" }
     links: [
       { label: "LinkedIn", url: "https://www.linkedin.com/in/rex-carruthers-7a319bbb" },
-      { label: "Website",  url: "https://rexcarruthers.github.io/Website/website/docs/" },
-      { label: "GitHub",   url: "https://github.com/RexCarruthers" }
+      { label: "Website",  url: "https://rexcarruthers.github.io/Website/website/docs/" }
     ]
   },
 
-  summary: "Data scientist with a recently completed Master of Sports Analytics from La Trobe University. Builds sports models end to end: scraping and storing data, fitting statistical and machine learning models, and publishing the results as interactive Shiny apps and web pages. Brings eight years of construction project engineering experience on large scale infrastructure projects.",
+  summary: "Data scientist with a recently completed Master of Sport Analytics from La Trobe University. Builds sports models end to end: scraping and storing data, fitting statistical and machine learning models, and publishing the results as interactive Shiny apps and web pages. Brings eight years of construction project engineering experience on large scale infrastructure projects.",
 
   education: [
     {
-      degree: "Master of Sports Analytics",
+      degree: "Master of Sport Analytics",
       institution: "La Trobe University",
       dates: "2025 – 2026",
-      // Add capstone / key subjects here, e.g. "Capstone: ...", "Subjects: Machine Learning, Sports Data Management"
+      // e.g. "Research thesis with Champion Data: marks of 96 and 92" (adds a line; may push the PDF to 3 pages)
       notes: [],
-      // Change to "" (or e.g. "Graduated with Distinction") once results are out.
-      status: "Completed · awaiting final results"
+      status: "WAM 90 · Provost Commendation Award 2025"
     },
     {
       degree: "Bachelor of Engineering (Honours) (Civil)",
@@ -326,6 +345,12 @@ const RESUME = {
   // Example:
   // { title: "Player load model", subtitle: "Masters capstone · R, tidymodels", description: "One or two lines on the question, method and result.", url: "https://github.com/..." },
   portfolio: [
+    {
+      title: "Master Thesis - Matchup effects in Australian Football - Champion Data",
+      subtitle: "2026 · R · BRMS · Python · Linear Optimisation",
+      description: "This study examines how matchups are associated with individual player contribution using automatically assigned, possession chain-level data, enabling analysis at a finer temporal scale than manually recorded game-level matchups. A Bayesian multilevel hurdle skew-normal model separated the probability of recording a rating from the rating when involved. Identified tagging matchups were associated with an approximately 20% reduction in expected rating per possession chain for both the tagger and the target. An optimisation engine translates these estimates into prospective matchup recommendations.",
+      url: "https://rexcarruthers.github.io/Website/thesis/#/title-slide"
+    },
     {
       title: "AFL Finals Match Cards",
       subtitle: "2026 · Win probability GAM · Bayesian xS model · JavaScript",
@@ -345,12 +370,6 @@ const RESUME = {
       url: "https://rexcarruthers.github.io/Website/putting/"
     },
     {
-      title: "Masters Range Dispersion",
-      subtitle: "2026 · R · DBSCAN · Observable / D3",
-      description: "Scraped Trackman practice-range data from the Masters, clustered each session’s shots by target with DBSCAN, and built a lateral dispersion metric that correlated significantly with finishing position (Spearman and Kendall tests).",
-      url: "https://rexcarruthers.github.io/Website/rangestory/"
-    },
-    {
       title: "Other builds",
       subtitle: "",
       description: "AFL Prediction Model (R XGBoost, Monte Carlo) · Greyhound Barrier Analysis (R, Python) · Computer-vision putting tracker (Python, OpenCV) feeding a 3D putting simulation (BabylonJS) · AFL Boids movement simulation (p5.js) · AFL Moneyball team optimiser (Shiny) · offline-first habit tracker (React, TypeScript, Supabase).",
@@ -366,6 +385,7 @@ const RESUME = {
         { title: "Senior Project Engineer (contract)", dates: "Jul 2026", project: "" },
         { title: "Project Engineer", dates: "Feb 2023 – Jan 2025", project: "" }
       ],
+      blurb: "Delivered several concrete, drainage and civil subcontracts at once on Cross River Rail, BrisMetro and other Brisbane projects. Owned monthly cost and KPI reporting, productivity tracking.",
       bullets: [],
       projects: [
         { name: "BrisMetro – Lift Shafts, Concrete Pavements and Structures", client: "Acciona", value: "$8M" },
@@ -381,6 +401,7 @@ const RESUME = {
       roles: [
         { title: "Project Engineer", dates: "Jun 2018 – Feb 2023", project: "" }
       ],
+      blurb: "First engineer in a new division. Assisted in hiring the team, set up its quality, safety and tendering systems and supported business development. Delivered stabilisation projects up to $20M across QLD, VIC and WA, reporting cost, KPIs and productivity to management and clients.",
       bullets: [],
       projects: [
         { name: "W2B", client: "CPB Contractors / BGC", value: "$20M" },
@@ -398,11 +419,13 @@ const RESUME = {
         { title: "Site Engineer", dates: "May 2017 – Jun 2018", project: "Toowoomba Second Range Crossing" },
         { title: "Graduate Engineer", dates: "Jun 2016 – May 2017", project: "Toowoomba Second Range Crossing" }
       ],
+      blurb: "Site Engineer for the installation, commissioning, and operation of a self-performed foam bitumen plant while managing the asphalt subcontractor across the southern 12 km highway section.",
       bullets: [],
       projects: []
     },
     {
       company: "Leighton Contractors",
+      blurb: "",
       location: "",
       roles: [
         { title: "Undergraduate Engineer (co-op placements)", dates: "Oct 2012 – Mar 2015", project: "Moreton Bay Rail · Gas Gathering Project · Wiggins Island Rail Project" }
@@ -414,7 +437,7 @@ const RESUME = {
 
   skills: [
     // Add the packages and tools you actually used, e.g. tidyverse, ggplot2, pandas, scikit-learn, Tableau, Power BI, Git
-    { group: "Languages", accent: true, items: ["R", "Python", "SQL", "JavaScript", "TypeScript"] },
+    { group: "Languages/Programs", accent: true, items: ["Excel", "R", "Python", "SQL", "JavaScript", "TypeScript", "Tableau"] },
     // { group: "Modelling", items: ["GLMs & logistic regression", "GAMs", "Mixed & ordinal models", "XGBoost", "Monte Carlo simulation", "Clustering (DBSCAN)", "Elo / Glicko ratings", "Physics simulation"] },
     // { group: "Tools", items: ["tidyverse", "Shiny", "Quarto", "Git / GitHub", "SQLite", "Web scraping (httr, jsonlite)", "D3 / Observable", "OpenCV", "React", "Supabase"] },
     { group: "Transferable Skills", items: ["KPI & performance reporting", "Cost tracking", "Productivity analysis", "Stakeholder communication", "Project scheduling", "Tendering & contracts", "Quality assurance", "Team supervision", "Recruitment & retention"] }
@@ -450,11 +473,11 @@ const RESUME = {
       email: "danielk@hiways.com.au"
     },
     {
-      name: "Brandon Abdilla",
-      role: "AFLW Analyst & IT Coordinator/VFL Analyst",
-      company: "Essendon Football Club",
-      phone: "0400 850 564",
-      email: "babdilla@essendonfc.com.au"
+      name: "David Carey",
+      role: "Senior Lecturer",
+      company: "La Trobe University",
+      phone: "",
+      email: "d.carey@latrobe.edu.au"
     }
   ]
 };
@@ -498,6 +521,7 @@ const RESUME = {
       ${(e.roles || []).map(r => `
         <div class="role"><span class="role-title">${esc(r.title)}</span><span class="mono">${esc(r.dates)}</span></div>
         ${r.project ? `<div class="role-project">${esc(r.project)}</div>` : ""}`).join("")}
+      ${e.blurb ? `<p class="blurb">${esc(e.blurb)}</p>` : ""}
       ${has(e.bullets) ? `<ul class="bullets">${e.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
       ${has(e.projects) ? projectList(e.projects) : ""}
     </div>`).join("");
@@ -532,7 +556,7 @@ const RESUME = {
         ? `<div class="ref-onrequest">Contact details available on request</div>`
         : `<div class="ref-contact">
             ${r.phone ? `<a href="${telHref(r.phone)}">${esc(r.phone)}</a>` : ""}
-            ${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ""}
+            ${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email).replace("@", "@<wbr>")}</a>` : ""}
           </div>`}
     </div>`).join("");
 
@@ -550,6 +574,7 @@ const RESUME = {
         ${sec("education", "Education", education)}
         ${sec("portfolio", "Projects", portfolio)}
         ${sec("experience", "Experience", experience && `<div class="timeline">${experience}</div>`)}
+        ${references ? `<section class="s-references-print print-only"><h2>References</h2><div class="refs">${references}</div></section>` : ""}
       </div>
       <aside>
         ${sec("skills", "Skills", skills)}
