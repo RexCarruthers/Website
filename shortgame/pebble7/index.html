@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pebble Beach 7th: Short-Game Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --paper: #101513; --plate: #171E1B; --sunk: #0B100E; --rule: #2C3733; --rule-soft: #212A27;
+  --ink: #E2E8E4; --ink-2: #9BA8A2; --ink-3: #6E7B75; --accent: #78AF9C; --pin: #E06B5A;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Barlow", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
+.lbl { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
+header { padding: 44px 0 20px; border-bottom: 1px solid var(--rule); }
+h1 { font-family: "Barlow Condensed", sans-serif; font-size: clamp(32px, 4.6vw, 52px); line-height: 1; font-weight: 700; margin: 12px 0 14px; }
+.lede { color: var(--ink-2); font-size: 17.5px; max-width: 72ch; margin: 0; }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 14px 28px; padding: 18px 0 14px; align-items: flex-end; }
+.ctl .lbl { margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips button, .tbtn { font: inherit; font-size: 13.5px; color: var(--ink-2); background: var(--sunk); border: 1px solid var(--rule);
+  border-radius: 2px; padding: 4px 11px; cursor: pointer; }
+.chips button[aria-pressed="true"], .tbtn[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); background: var(--plate); }
+.chips button:disabled { opacity: .35; cursor: default; }
+select { font: inherit; font-size: 14px; color: var(--ink); background: var(--sunk); border: 1px solid var(--rule); border-radius: 2px; padding: 5px 8px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
+.stage { position: relative; background: var(--sunk); border: 1px solid var(--rule-soft); }
+#map { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; outline: none; }
+#map.grab { cursor: grab; }
+.zoom { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.zoom button { font: 500 15px "IBM Plex Mono", monospace; width: 30px; height: 30px; color: var(--ink); background: rgba(11,16,14,.85);
+  border: 1px solid var(--rule); border-radius: 2px; cursor: pointer; padding: 0; }
+.hint { position: absolute; left: 10px; bottom: 8px; font-family: "IBM Plex Mono", monospace; font-size: 10.5px; color: var(--ink-3); pointer-events: none; }
+.legend { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; flex-wrap: wrap; }
+.legend .bar { flex: 1; min-width: 160px; height: 11px; border-radius: 2px; }
+.legend .lbl { margin: 0; white-space: nowrap; }
+.legend .cats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); }
+.legend .cats i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+.panel { background: var(--plate); border: 1px solid var(--rule-soft); padding: 16px 18px; }
+.panel h2 { font-family: "Barlow Condensed", sans-serif; font-size: 22px; font-weight: 600; margin: 4px 0 2px; line-height: 1.15; }
+.panel .sub { color: var(--ink-2); font-size: 14px; margin: 0 0 10px; }
+.big { font-family: "IBM Plex Mono", monospace; font-size: 34px; font-weight: 500; line-height: 1.1; }
+.big small { font-family: "Barlow", sans-serif; font-size: 13.5px; color: var(--ink-2); margin-left: 6px; font-weight: 400; }
+.rows { margin-top: 12px; }
+.row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--rule-soft); font-size: 13.5px; align-items: baseline; }
+.row:first-child { border-top: 1px solid var(--rule-soft); }
+.row span:first-child { color: var(--ink-2); }
+.row span.v, .row span.e { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; text-align: right; white-space: nowrap; }
+.row.sel span:first-child { color: var(--ink); font-weight: 600; }
+.row.tot span:first-child { color: var(--ink); }
+.up { color: var(--pin); } .dn { color: var(--accent); }
+.panel .note { font-size: 13px; color: var(--ink-3); margin: 10px 0 0; }
+.panel .empty { color: var(--ink-3); font-size: 14px; }
+
+.editor { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--rule); }
+.editor h2 { font-family: "Barlow Condensed", sans-serif; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; line-height: 1.1; margin: 8px 0 18px; }
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.figs figure { margin: 0; }
+.figs img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-soft); background: var(--sunk); }
+.figs figcaption { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--ink-3); margin-top: 6px; }
+.editor > .cats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); margin: 12px 0 22px; }
+.editor > .cats i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.cols p { font-size: 15px; color: var(--ink-2); margin: 0 0 16px; max-width: 62ch; }
+.cols p.small { font-size: 13.5px; color: var(--ink-3); }
+.cols b { color: var(--ink); font-weight: 600; }
+.cols a { color: var(--accent); }
+.tools { border-collapse: collapse; width: 100%; margin: 0 0 18px; font-size: 14px; }
+.tools th { text-align: left; vertical-align: top; font-weight: 600; color: var(--ink); padding: 6px 14px 6px 0; white-space: nowrap; }
+.tools td { color: var(--ink-2); padding: 6px 0; }
+.tools tr { border-bottom: 1px solid var(--rule-soft); }
+.tools tr:first-child { border-top: 1px solid var(--rule-soft); }
+footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--rule); font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-3); }
+
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; }
+  .cols, .figs { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 14px 60px; }
+  header { padding: 28px 0 16px; }
+  .lede { font-size: 16.5px; }
+  .controls { gap: 12px 18px; }
+  .chips button, .tbtn { font-size: 13px; padding: 4px 9px; }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="lbl">Short-game model &middot; Pebble Beach Golf Links &middot; hole 7 &middot; 2026</p>
+  <h1>Strokes to hole out from anywhere near the 7th green</h1>
+  <p class="lede">The number of strokes an <b>average tour player</b> takes to hole out from every spot within 50 metres of the
+    green, for each hole location used in 2026. Off the green it comes from the short-game model, and on the green from the putting model's expected putts.
+    The other layers show each input to the model and how many strokes it adds. Hover over the map, or tap it, to see the numbers behind any spot.</p>
+</header>
+
+<div class="controls">
+  <div class="ctl"><p class="lbl">Hole location</p><div class="chips" id="pins"></div></div>
+  <div class="ctl"><p class="lbl">Layer</p><select id="layer" aria-label="Layer"></select></div>
+  <div class="ctl" id="modectl"><p class="lbl">Show</p><div class="chips" id="mode">
+    <button type="button" data-mode="value" aria-pressed="true">Value</button>
+    <button type="button" data-mode="effect" aria-pressed="false">Strokes added</button></div></div>
+  <div class="ctl"><p class="lbl">Options</p><div class="chips">
+    <button type="button" class="tbtn" id="coursebtn" aria-pressed="false">Pebble 2026 course effect</button>
+    <button type="button" class="tbtn" id="contourbtn" aria-pressed="true">Contours</button></div></div>
+  <div class="ctl"><p class="lbl">Colour</p><input type="range" id="alpha" min="0" max="100" value="80" aria-label="Colour strength"></div>
+</div>
+
+<div class="main">
+  <div>
+    <div class="stage" id="stage">
+      <canvas id="map" tabindex="0" aria-label="Map of the 7th hole at Pebble Beach coloured by the chosen layer"></canvas>
+      <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button><button type="button" id="zfit" aria-label="Fit the hole" style="font-size:11px">fit</button></div>
+      <div class="hint" id="hint">hover or tap for numbers &middot; drag to pan &middot; click, then scroll to zoom</div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"><p class="empty">Hover over the map, or tap it, to see the expected strokes from that spot and what each input adds.</p></aside>
+</div>
+
+<section class="editor">
+  <p class="lbl">Where the lies come from</p>
+  <h2>The lie map and the lie editor</h2>
+  <div class="figs">
+    <figure><img src="render.jpg" alt="Overhead render of the 7th green at Pebble Beach with its bunkers, the rough around it and the water below." loading="lazy"><figcaption>The course render</figcaption></figure>
+    <figure><img src="liemap.png" alt="The lie map for the same area, coloured by lie, with the 2026 shots drawn as dots in the lie the scorer recorded." loading="lazy"><figcaption>The lie map, with the 2026 shots as dots in the scorer&rsquo;s lie</figcaption></figure>
+  </div>
+  <div class="cats" id="liekey"></div>
+  <div class="cols">
+    <div>
+      <p>The lie at each spot comes from a lie map drawn on the hole&rsquo;s overhead render. A pixel classifier labels every pixel from its colour,
+        its texture and the ground around it. It was trained on about <b>470,000 shot positions</b> from 25 events in 2026, each with the lie the scorer recorded.
+        The shots played on the hole then correct the map where enough of them agree, but only within 4 metres of those shots.</p>
+      <p>On shots it had not seen, the map matches the scorer&rsquo;s lie <b>92.5%</b> of the time. First cut is the weakest lie at 74%,
+        usually mistaken for rough, and most errors fall within half a metre of a boundary.</p>
+      <p>The <b>lie editor</b> is a paint program for checking these maps hole by hole. It lays the map over the render and draws every
+        recorded shot as a dot in the scorer&rsquo;s lie, so a dot that doesn&rsquo;t match the colour under it points to a likely mistake.</p>
+    </div>
+    <div>
+      <table class="tools">
+        <tr><th>Brush</th><td>Paints a lie, with the size set in metres.</td></tr>
+        <tr><th>Wand</th><td>Fills an area of similar render colour, so it follows the render&rsquo;s own mowing lines. It is the quickest way to fix a first-cut line.</td></tr>
+        <tr><th>Fill</th><td>Changes a whole region of the map at once.</td></tr>
+        <tr><th>Lasso</th><td>Fills a drawn outline, for anything the render doesn&rsquo;t show, such as a different setup that week.</td></tr>
+        <tr><th>Revert</th><td>Paints the model&rsquo;s map back.</td></tr>
+        <tr><th>Stakes</th><td>Marks red and yellow penalty lines, out of bounds, ground under repair and drop zones.</td></tr>
+      </table>
+      <p>The putting green is locked, because it comes from the course survey. Edits are kept apart from the model&rsquo;s maps,
+        and anything that reads a lie uses the edited map where one exists. <span id="liesrc">This hole was checked by hand.</span></p>
+      <p class="small"><b>Blank areas on the map above:</b> water, rocks and trees usually mean a penalty or an unplayable lie, which the model doesn&rsquo;t cover,
+        and cart paths give free relief. More than 50 metres from the green is out of the model&rsquo;s range.
+        <a href="../">How the short-game model works &rarr;</a></p>
+    </div>
+  </div>
+</section>
+<footer>Short-game model fitted on 571,287 shots from 195 PGA Tour events, 2021&ndash;26 &middot; putting values from the putting model's green reader &middot; 0.75 m grid</footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $('map'), ctx = canvas.getContext('2d'), panel = $('panel');
+  var D, img, n, cells, cls, onG, cellAt, Pn;
+  var state = { pin: 0, layer: 'E', mode: 'value', course: false, contours: true, alpha: 0.8, sel: -1 };
+  var CLASS = {
+    0: ['Putting green', [140, 215, 110]], 1: ['Fringe / collar', [110, 190, 70]], 2: ['Fairway', [60, 160, 60]],
+    3: ['Intermediate / first cut', [95, 125, 50]], 4: ['Primary rough', [25, 85, 25]], 5: ['Bunker', [245, 230, 175]],
+    6: ['Native / waste', [150, 110, 60]], 7: ['Water', [40, 120, 205]], 8: ['Tee box', [170, 80, 170]],
+    9: ['Cart path', [170, 170, 170]], 11: ['Rocks / trees', [70, 70, 70]]
+  };
+  var LIE = { 0: 'Fairway', 1: 'Fairway', 2: 'Fairway', 8: 'Fairway', 3: 'Intermediate', 4: 'Primary rough', 5: 'Bunker', 6: 'Other' };
+  var LIENAME = { 'Fairway': 'Fairway', 'Intermediate': 'Intermediate', 'Primary rough': 'Rough', 'Bunker': 'Bunker', 'Other': 'Other' };
+  var LAYERS = [
+    { id: 'E', name: 'Expected strokes', kind: 'strokes' },
+    { id: 'lie', name: 'Lie', kind: 'lie' },
+    { id: 'base', name: 'Lie and distance only', kind: 'strokes' },
+    { id: 'd_pin', name: 'Distance to the hole', inp: 'd_pin', unit: ' m', seq: true },
+    { id: 'edge', name: 'Distance to the edge', inp: 'dedge', eff: 'edge', unit: ' m', seq: true },
+    { id: 'gth', name: 'Green between the edge and the hole', inp: 'gth', eff: 'gth', unit: ' m', seq: true },
+    { id: 'bank', name: 'Bank rise', inp: 'elev_bank', eff: 'bank', unit: ' m' },
+    { id: 'green_rise', name: 'Green rise to the hole', inp: 'elev_green', eff: 'green_rise', unit: ' m' },
+    { id: 'slope', name: 'Slope at the hole', inp: 'slope_along', eff: 'slope', unit: '%' },
+    { id: 'stance_up', name: 'Stance along the line', inp: 'stance_up', eff: 'stance_up', unit: '%' },
+    { id: 'stance_side', name: 'Stance across the line', inp: 'stance_side', eff: 'stance_side', unit: '%' }
+  ];
+  var ROWS = [['edge', 'Distance to the edge', 'dedge', ' m'], ['gth', 'Green between edge and hole', 'gth', ' m'],
+    ['bank', 'Bank rise', 'elev_bank', ' m'], ['green_rise', 'Green rise', 'elev_green', ' m'], ['slope', 'Slope at the hole', 'slope_along', '%'],
+    ['stance_up', 'Stance along the line', 'stance_up', '%'], ['stance_side', 'Stance across', 'stance_side', '%']];
+
+  // colour ramps
+  var STROKES = ['#3E3789', '#3559A6', '#2E86B4', '#27A794', '#54B96E', '#98C654', '#E6C452', '#E48B3E', '#D04E34', '#9E2B3A'];
+  var SEQ = ['#0d0887', '#5302a3', '#8b0aa5', '#b83289', '#db5c68', '#f48849', '#febd2a', '#f0f921'];
+  var DIV = ['#2166AC', '#4393C3', '#92C5DE', '#D9DED9', '#F4A582', '#D6604D', '#B2182B'];
+  var hex = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); };
+  function ramp(stops, t) {
+    t = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+    var i = Math.min(stops.length - 2, Math.floor(t)), f = t - i, a = hex(stops[i]), b = hex(stops[i + 1]);
+    return [0, 1, 2].map(function (k) { return Math.round(a[k] * (1 - f) + b[k] * f); });
+  }
+  var grad = function (stops) { return 'linear-gradient(90deg,' + stops.join(',') + ')'; };
+
+  function dec(b64, T) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); }
+  function unpack(b64, sc) { var a = dec(b64, Int16Array), o = new Float32Array(a.length); for (var i = 0; i < a.length; i++) o[i] = a[i] === -32768 ? NaN : a[i] / sc; return o; }
+
+  Promise.all([fetch('hole.json').then(function (r) { return r.json(); }), new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = 'render.jpg'; })])
+    .then(function (a) { init(a[0], a[1]); })
+    .catch(function () { panel.innerHTML = '<p class="empty">The map data could not load.</p>'; });
+
+  function init(data, image) {
+    D = data; img = image; Pn = D.pins.length;
+    cells = dec(D.cells, Uint32Array); n = cells.length; cls = dec(D.cls, Uint8Array); onG = dec(D.onGreen, Uint8Array);
+    cellAt = new Int32Array(D.nx * D.ny).fill(-1); for (var k = 0; k < n; k++) cellAt[cells[k]] = k;
+    ['E', 'base'].forEach(function (f) { D[f] = D[f].map(function (b) { return unpack(b, 1000); }); });
+    Object.keys(D.eff).forEach(function (f) { D.eff[f] = D.eff[f].map(function (b) { return unpack(b, 1000); }); });
+    Object.keys(D.inp).forEach(function (f) { D.inp[f] = D.inp[f].map(function (b) { return unpack(b, 100); }); });
+    // controls
+    var pins = $('pins');
+    D.pins.forEach(function (p, i) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.textContent = p.rounds.length > 1 ? 'Rounds ' + p.rounds[0] + '–' + p.rounds[p.rounds.length - 1] : 'Round ' + p.rounds[0];
+      b.addEventListener('click', function () { state.pin = i; sync(); });
+      pins.appendChild(b);
+    });
+    var sel = $('layer');
+    LAYERS.forEach(function (L) { var o = document.createElement('option'); o.value = L.id; o.textContent = L.name; sel.appendChild(o); });
+    sel.addEventListener('change', function () { state.layer = sel.value; sync(); });
+    document.querySelectorAll('#mode button').forEach(function (b) { b.addEventListener('click', function () { state.mode = b.dataset.mode; sync(); }); });
+    $('coursebtn').addEventListener('click', function () { state.course = !state.course; sync(); });
+    $('contourbtn').addEventListener('click', function () { state.contours = !state.contours; sync(); });
+    $('alpha').addEventListener('input', function (e) { state.alpha = e.target.value / 100; draw(); });
+    state.sel = -1;
+    $('liesrc').textContent = D.lie_source === 'edit' ? 'This hole was checked by hand and corrected where the map was wrong.'
+      : D.reviewed ? 'This hole was checked by hand and kept as the model drew it.' : 'This hole has not been checked by hand yet.';
+    var key = $('liekey'), seen = {}; for (var q = 0; q < n; q++) seen[cls[q]] = 1;
+    key.innerHTML = Object.keys(CLASS).filter(function (c) { return seen[c]; }).map(function (c) {
+      return '<span><i style="background:rgb(' + CLASS[c][1].join(',') + ')"></i>' + CLASS[c][0] + '</span>'; }).join('');
+    resize(true); sync();
+    window.addEventListener('resize', function () { resize(false); draw(); });
+  }
+
+  // ── what each cell shows ──
+  function layer() { return LAYERS.find(function (L) { return L.id === state.layer; }); }
+  function lieOf(k) { return LIE[cls[k]]; }
+  function adj(k) { return state.course && !onG[k] && lieOf(k) ? (D.course[lieOf(k)] || 0) : 0; }
+  function valueOf(k) {
+    var L = layer(), p = state.pin;
+    if (L.kind === 'strokes') { var v = D[L.id][p][k]; return isNaN(v) ? NaN : v + adj(k); }
+    if (L.kind === 'lie') return cls[k];
+    var scored = !onG[k] && !isNaN(D.E[p][k]);
+    if (state.mode === 'effect' && L.eff) return scored ? D.eff[L.eff][p][k] : NaN;
+    if (L.inp === 'd_pin') return (scored || onG[k]) ? D.inp.d_pin[p][k] : NaN;
+    return scored ? D.inp[L.inp][p][k] : NaN;
+  }
+  function scale() {
+    var L = layer();
+    if (L.kind === 'strokes') return { stops: STROKES, lo: 1.0, hi: 3.5, fmt: 2, label: 'strokes to hole out' };
+    if (L.kind === 'lie') return null;
+    if (state.mode === 'effect' && L.eff) return { stops: DIV, lo: -0.3, hi: 0.3, fmt: 2, label: 'strokes added', signed: true };
+    var v = [];
+    for (var k = 0; k < n; k++) { var x = valueOf(k); if (!isNaN(x)) v.push(x); }
+    v.sort(function (a, b) { return a - b; });
+    var lo = v[Math.floor(v.length * 0.02)], hi = v[Math.floor(v.length * 0.98)];
+    if (L.seq) return { stops: SEQ, lo: Math.max(0, lo), hi: hi, fmt: 0, label: L.name.toLowerCase() + ',' + L.unit };
+    var m = Math.max(Math.abs(lo), Math.abs(hi));
+    return { stops: DIV, lo: -m, hi: m, fmt: 1, label: L.name.toLowerCase() + ',' + L.unit, signed: true };
+  }
+
+  // ── geometry: survey metres -> render pixels -> screen ──
+  var view = { s: 1, tx: 0, ty: 0, fit: 1 }, dpr = 1, W = 0, H = 0;
+  var T = function () { return D.render.T; };
+  function toPix(x, y) { var t = T(); return [t[0][0] * x + t[0][1] * y + t[0][2], t[1][0] * x + t[1][1] * y + t[1][2]]; }
+  function fromPix(u, v) {
+    var t = T(), a = t[0][0], b = t[0][1], c = t[1][0], d = t[1][1], det = a * d - b * c;
+    u -= t[0][2]; v -= t[1][2];
+    return [(d * u - b * v) / det, (-c * u + a * v) / det];
+  }
+  function resize(refit) {
+    var w = canvas.parentElement.clientWidth, h = Math.min(Math.round(w * D.render.h / D.render.w), Math.round(window.innerHeight * 0.78));
+    var fitBefore = view.fit;
+    dpr = window.devicePixelRatio || 1; W = w; H = h;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.height = h + 'px';
+    view.fit = Math.min(w / D.render.w, h / D.render.h);
+    if (refit) { view.s = view.fit; view.tx = (w - D.render.w * view.s) / 2; view.ty = (h - D.render.h * view.s) / 2; }
+    else { var k = view.fit / fitBefore; view.s *= k; view.tx *= k; view.ty *= k; }
+  }
+
+  // ── drawing ──
+  var overlay = document.createElement('canvas');
+  function paintOverlay() {
+    overlay.width = D.nx; overlay.height = D.ny;
+    var o = overlay.getContext('2d'), im = o.createImageData(D.nx, D.ny), sc = scale();
+    for (var k = 0; k < n; k++) {
+      var v = valueOf(k), c;
+      if (sc === null) { var e = CLASS[v]; if (!e || v === 10) continue; c = e[1]; }
+      else { if (isNaN(v)) continue; c = ramp(sc.stops, (v - sc.lo) / (sc.hi - sc.lo)); }
+      var i = cells[k] % D.nx, j = Math.floor(cells[k] / D.nx), q = 4 * (j * D.nx + i);
+      im.data[q] = c[0]; im.data[q + 1] = c[1]; im.data[q + 2] = c[2]; im.data[q + 3] = 255;
+    }
+    o.putImageData(im, 0, 0);
+    legend(sc);
+    contours = (state.contours && layer().kind === 'strokes') ? contourSegs(0.1) : [];
+  }
+  // contour lines of the strokes layers, every 0.1, by marching squares on the grid
+  var contours = [];
+  function contourSegs(step) {
+    var segs = [], nx = D.nx, ny = D.ny, val = new Float32Array(nx * ny).fill(NaN);
+    for (var k = 0; k < n; k++) val[cells[k]] = valueOf(k);
+    for (var j = 0; j < ny - 1; j++) for (var i = 0; i < nx - 1; i++) {
+      var a = val[j * nx + i], b = val[j * nx + i + 1], c = val[(j + 1) * nx + i + 1], d = val[(j + 1) * nx + i];
+      if (isNaN(a) || isNaN(b) || isNaN(c) || isNaN(d)) continue;
+      // skip the seam between the putting and short-game surfaces
+      var g = onG[cellAt[j * nx + i]] + onG[cellAt[j * nx + i + 1]] + onG[cellAt[(j + 1) * nx + i + 1]] + onG[cellAt[(j + 1) * nx + i]];
+      if (g > 0 && g < 4) continue;
+      var lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+      for (var lv = Math.ceil(lo / step) * step; lv <= hi; lv += step) {
+        var P = [], E = [[a, b, 0, 0, 1, 0], [b, c, 1, 0, 1, 1], [c, d, 1, 1, 0, 1], [d, a, 0, 1, 0, 0]];
+        E.forEach(function (e) {
+          if ((e[0] < lv) !== (e[1] < lv)) { var t = (lv - e[0]) / (e[1] - e[0]); P.push([i + e[2] + t * (e[4] - e[2]), j + e[3] + t * (e[5] - e[3])]); }
+        });
+        if (P.length >= 2) segs.push([P[0], P[1], Math.abs(lv * 2 - Math.round(lv * 2)) < 1e-6]);
+        if (P.length === 4) segs.push([P[2], P[3], Math.abs(lv * 2 - Math.round(lv * 2)) < 1e-6]);
+      }
+    }
+    return segs;
+  }
+  function gridPix(gi, gj) { return toPix(D.x0 + gi * D.step, D.y0 + gj * D.step); }
+  function draw() {
+    if (!D) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#0B100E'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    var s = view.s * dpr, tx = view.tx * dpr, ty = view.ty * dpr;
+    ctx.setTransform(s, 0, 0, s, tx, ty);
+    ctx.imageSmoothingEnabled = true;
+    ctx.globalAlpha = 1; ctx.drawImage(img, 0, 0);
+    // the overlay: offscreen pixel (p, q) spans grid cell (p, q), centred on the cell's survey point
+    var t = T(), st = D.step, x0 = D.x0 - st / 2, y0 = D.y0 - st / 2;
+    ctx.save();
+    ctx.transform(t[0][0] * st, t[1][0] * st, t[0][1] * st, t[1][1] * st, t[0][0] * x0 + t[0][1] * y0 + t[0][2], t[1][0] * x0 + t[1][1] * y0 + t[1][2]);
+    ctx.globalAlpha = state.alpha; ctx.imageSmoothingEnabled = view.s / view.fit < 3;
+    ctx.drawImage(overlay, 0, 0);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    // contours, in render pixels
+    if (contours.length) {
+      ctx.lineWidth = 1 / view.s;
+      [false, true].forEach(function (major) {
+        ctx.strokeStyle = major ? 'rgba(10,14,12,.85)' : 'rgba(10,14,12,.45)'; ctx.lineWidth = (major ? 1.4 : 0.8) / view.s;
+        ctx.beginPath();
+        contours.forEach(function (c) {
+          if (c[2] !== major) return;
+          var a = gridPix(c[0][0], c[0][1]), b = gridPix(c[1][0], c[1][1]); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+        });
+        ctx.stroke();
+      });
+    }
+    // green outline
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.2 / view.s;
+    D.rings.forEach(function (r) {
+      ctx.beginPath(); r.forEach(function (p, i) { var q = toPix(p[0], p[1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.stroke();
+    });
+    // the other hole locations faintly, this one with a flag
+    D.pins.forEach(function (p, i) {
+      var q = toPix(p.xyz[0], p.xyz[1]), r = 1 / view.s;
+      if (i !== state.pin) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(q[0], q[1], 2.5 * r, 0, 7); ctx.fill(); return; }
+      ctx.fillStyle = '#0B100E'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * r;
+      ctx.beginPath(); ctx.arc(q[0], q[1], 3.5 * r, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0], q[1] - 26 * r); ctx.stroke();
+      ctx.fillStyle = '#E8483B'; ctx.beginPath(); ctx.moveTo(q[0], q[1] - 26 * r); ctx.lineTo(q[0] + 14 * r, q[1] - 22 * r); ctx.lineTo(q[0], q[1] - 18 * r); ctx.fill();
+    });
+    // the chosen spot, and the line to the hole that every input is measured along
+    if (state.sel >= 0) {
+      var c = cells[state.sel], sp = gridPix(c % D.nx, Math.floor(c / D.nx)), pin = D.pins[state.pin].xyz, pq = toPix(pin[0], pin[1]), r = 1 / view.s;
+      ctx.setLineDash([4 * r, 4 * r]); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.3 * r;
+      ctx.beginPath(); ctx.moveTo(sp[0], sp[1]); ctx.lineTo(pq[0], pq[1]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0B100E'; ctx.lineWidth = 2 * r;
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], 4.5 * r, 0, 7); ctx.stroke(); ctx.fill();
+    }
+  }
+
+  function legend(sc) {
+    var el = $('legend');
+    if (sc === null) {
+      var seen = {}; for (var k = 0; k < n; k++) seen[cls[k]] = 1;
+      el.innerHTML = '<div class="cats">' + Object.keys(CLASS).filter(function (c) { return seen[c]; }).map(function (c) {
+        return '<span><i style="background:rgb(' + CLASS[c][1].join(',') + ')"></i>' + CLASS[c][0] + '</span>'; }).join('') + '</div>';
+      return;
+    }
+    var f = function (v) { return (sc.signed && v > 0 ? '+' : '') + (v < 0 ? '−' : '') + Math.abs(v).toFixed(sc.fmt); };
+    el.innerHTML = '<span class="lbl">' + f(sc.lo) + '</span><span class="bar" style="background:' + grad(sc.stops) + '"></span><span class="lbl">' + f(sc.hi) + ' ' + sc.label + '</span>';
+  }
+
+  function sync() {
+    document.querySelectorAll('#pins button').forEach(function (b, i) { b.setAttribute('aria-pressed', i === state.pin ? 'true' : 'false'); });
+    var L = layer(), canEff = !!L.eff;
+    if (!canEff && state.mode === 'effect') state.mode = 'value';
+    $('modectl').style.display = canEff ? '' : 'none';
+    document.querySelectorAll('#mode button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === state.mode ? 'true' : 'false'); });
+    $('coursebtn').setAttribute('aria-pressed', state.course ? 'true' : 'false');
+    $('contourbtn').setAttribute('aria-pressed', state.contours ? 'true' : 'false');
+    paintOverlay(); draw(); readout();
+  }
+
+  // ── the readout ──
+  var sg = function (v, d) { d = d == null ? 2 : d; var s = Math.abs(v).toFixed(d); return (+s === 0 ? '±' : v > 0 ? '+' : '−') + s; };
+  var nm = function (v, d, u) { var t = Math.abs(v).toFixed(d); return (v < 0 && +t !== 0 ? '−' : '') + t + (u || ''); };
+  function readout() {
+    var k = state.sel, p = state.pin;
+    if (k < 0) { panel.innerHTML = '<p class="empty">Hover over the map, or tap it, to see the expected strokes from that spot and what each input adds.</p>'; return; }
+    var c = cls[k], d = D.inp.d_pin[p][k], name = (CLASS[c] || ['Outside the map'])[0];
+    var head = '<p class="lbl">' + (D.pins[p].rounds.length > 1 ? 'Rounds ' + D.pins[p].rounds.join('–') : 'Round ' + D.pins[p].rounds[0]) + ' hole location</p>';
+    if (onG[k]) {
+      var e = D.E[p][k];
+      panel.innerHTML = head + '<h2>On the green</h2><p class="sub">' + nm(d, 1, ' m') + ' from the hole</p>' +
+        (isNaN(e) ? '<p class="empty">No putting value here.</p>' : '<div class="big">' + e.toFixed(2) + '<small>expected putts</small></div>') +
+        '<p class="note">From the putting model: the line and pace that hole it, and the chance of one putt and of three, from this spot to this hole location.</p>';
+      return;
+    }
+    var E = D.E[p][k];
+    if (isNaN(E)) {
+      var why = c === 7 ? 'Water: a penalty, which the model does not cover.' : c === 11 ? 'Rocks or trees: usually a penalty or an unplayable lie, which the model does not cover.'
+        : c === 9 ? 'Cart path: free relief, so the next shot is played from beside it.' : 'Outside the model’s range.';
+      panel.innerHTML = head + '<h2>' + name + '</h2><p class="sub">' + nm(d, 1, ' m') + ' from the hole</p><p class="empty">' + why + '</p>';
+      return;
+    }
+    var lie = lieOf(k), a = adj(k), B = D.base[p][k] + a, L = layer();
+    var rows = '<div class="row tot"><span>Average shot: ' + LIENAME[lie].toLowerCase() + ', ' + nm(d, 1, ' m') + '</span><span class="v"></span><span class="e">' + D.base[p][k].toFixed(2) + '</span></div>';
+    ROWS.forEach(function (r) {
+      var ef = D.eff[r[0]][p][k], v = D.inp[r[2]][p][k];
+      rows += '<div class="row' + (L.eff === r[0] ? ' sel' : '') + '"><span>' + r[1] + '</span><span class="v">' + nm(v, 1, r[3]) +
+        '</span><span class="e ' + (ef > 0.005 ? 'up' : ef < -0.005 ? 'dn' : '') + '">' + sg(ef) + '</span></div>';
+    });
+    if (state.course) rows += '<div class="row"><span>Pebble Beach 2026, ' + LIENAME[lie].toLowerCase() + '</span><span class="v"></span><span class="e ' + (a > 0 ? 'up' : 'dn') + '">' + sg(a) + '</span></div>';
+    rows += '<div class="row tot"><span>Expected strokes</span><span class="v"></span><span class="e">' + (E + a).toFixed(2) + '</span></div>';
+    panel.innerHTML = head + '<h2>' + name + (lie !== name && LIENAME[lie] !== name ? ' <span style="color:var(--ink-3);font-size:15px">(' + LIENAME[lie].toLowerCase() + ' in the model)</span>' : '') +
+      '</h2><p class="sub">' + nm(d, 1, ' m') + ' from the hole</p><div class="big">' + (E + a).toFixed(2) + '<small>expected strokes to hole out</small></div>' +
+      '<div class="rows">' + rows + '</div><p class="note">Strokes added are against an average shot of the same lie and distance. Red costs strokes, green saves them.</p>';
+  }
+
+  // ── pointer: hover / tap reads a spot, drag pans, wheel zooms once the map has focus ──
+  function cellFromEvent(e) {
+    var r = canvas.getBoundingClientRect(), u = (e.clientX - r.left - view.tx) / view.s, v = (e.clientY - r.top - view.ty) / view.s;
+    var s = fromPix(u, v), i = Math.round((s[0] - D.x0) / D.step), j = Math.round((s[1] - D.y0) / D.step);
+    if (i < 0 || j < 0 || i >= D.nx || j >= D.ny) return -1;
+    return cellAt[j * D.nx + i];
+  }
+  var drag = null;
+  canvas.addEventListener('pointerdown', function (e) {
+    canvas.focus({ preventScroll: true });
+    drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false, id: e.pointerId, touch: e.pointerType === 'touch' };
+    if (!drag.touch || view.s > view.fit * 1.01) canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (drag && (!drag.touch || view.s > view.fit * 1.01)) {
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      if (drag.moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; canvas.classList.add('grab'); draw(); return; }
+    }
+    if (!drag && e.pointerType === 'mouse') { var k = cellFromEvent(e); if (k !== state.sel && k >= 0) { state.sel = k; draw(); readout(); } }
+  });
+  canvas.addEventListener('pointerup', function (e) {
+    if (drag && !drag.moved) { var k = cellFromEvent(e); state.sel = k; draw(); readout(); }
+    drag = null; canvas.classList.remove('grab');
+  });
+  canvas.addEventListener('pointercancel', function () { drag = null; });
+  function zoomAt(f, cx, cy) {
+    var s = Math.max(view.fit, Math.min(view.fit * 12, view.s * f)); f = s / view.s;
+    view.tx = cx - (cx - view.tx) * f; view.ty = cy - (cy - view.ty) * f; view.s = s;
+    if (s <= view.fit * 1.001) { view.tx = (W - D.render.w * s) / 2; view.ty = (H - D.render.h * s) / 2; }
+    canvas.style.touchAction = s > view.fit * 1.01 ? 'none' : 'pan-y';
+    draw();
+  }
+  canvas.addEventListener('wheel', function (e) {
+    if (document.activeElement !== canvas) return;
+    e.preventDefault();
+    var r = canvas.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  $('zin').addEventListener('click', function () { zoomAt(1.5, W / 2, H / 2); });
+  $('zout').addEventListener('click', function () { zoomAt(1 / 1.5, W / 2, H / 2); });
+  $('zfit').addEventListener('click', function () { zoomAt(view.fit / view.s, W / 2, H / 2); });
+})();
+</script>
+</body>
+</html>

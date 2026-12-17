@@ -123,6 +123,24 @@ th { color: var(--ink-3); font-weight: 500; font-size: 10.5px; letter-spacing: .
 td.n { font-family: "IBM Plex Mono", monospace; }
 td.sig { color: var(--accent); }
 td.dim { color: var(--ink-3); }
+/* the player table: long, so it scrolls inside its own box with the heading row pinned */
+.pfind { font: inherit; font-size: 14px; color: var(--ink); background: var(--sunk);
+  border: 1px solid var(--rule); border-radius: 2px; padding: 7px 10px; width: 100%;
+  max-width: 280px; margin-top: 6px; }
+.pfind::placeholder { color: var(--ink-3); }
+.pfind:focus { outline: 1px solid var(--accent); outline-offset: 0; }
+.ptable { max-height: 520px; overflow: auto; margin-top: 10px; border-bottom: 1px solid var(--rule-soft); }
+.ptable table { margin-top: 0; }
+.ptable th, .ptable td { padding-right: 11px; }
+.ptable thead th { position: sticky; top: 0; background: var(--paper); z-index: 1; cursor: pointer;
+  user-select: none; }
+.ptable thead th[aria-sort] { color: var(--ink-2); }
+.ptable th:first-child, .ptable td:first-child { min-width: 0; text-align: right; color: var(--ink-3); }
+.ptable td.nm { text-align: left; white-space: nowrap; font-family: inherit; }
+.ptable th.nm { text-align: left; }
+td.up { color: var(--accent); }
+td.down { color: var(--pin); }
+.pcount { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-3); margin: 8px 0 0; }
 
 figure { margin: 26px 0 0; }
 figcaption { font-size: 14px; color: var(--ink-2); margin-top: 12px; max-width: 64ch; }
@@ -200,17 +218,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 <div class="wrap">
 
 <header class="top">
-  <p class="lbl">Putting outcome model &middot; 2026 PGA Tour season</p>
+  <p class="lbl">Putting outcome model &middot; PGA Tour 2021&ndash;26</p>
   <h1>How the Putting Model Works</h1>
   <p class="lede">A ball is rolled across a 3D survey of each green to find the line and pace
-    that hole a putt. Those results feed two statistical models, fitted on the 2026 season's
-    putts: <b>the chance of one putt</b>, and <b>the chance of three or more</b>. Six steps,
+    that hole a putt. Those results feed two statistical models, fitted on putts from
+    195 tournaments, 2021 to 2026: <b>the chance of one putt</b>, and <b>the chance of three or more</b>. Six steps,
     in the order they run.</p>
   <p class="facts">
-    <span><b>312,183</b> putts</span>
-    <span><b>558</b> greens</span>
-    <span><b>31</b> courses</span>
-    <span><b>2,166</b> hole locations</span>
+    <span><b>2,022,906</b> putts</span>
+    <span><b>195</b> tournaments</span>
+    <span><b>1,206</b> greens</span>
+    <span><b>13,443</b> hole locations</span>
   </p>
 </header>
 
@@ -263,12 +281,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       </figure>
 
       <p style="margin-top:22px">Ball and hole positions come from the tour's shot tracking,
-        which uses a different coordinate system from the green surveys. Each course gets a
-        fitted rotation and shift to align the two. No scaling is applied.</p>
+        which uses a different coordinate system from the green surveys. Each tournament gets a
+        fitted rotation and shift to align the two. No scaling is applied. Greens that still do
+        not line up are left out.</p>
       <div class="eg">
         <p class="lbl">Alignment error</p>
-        <p>Average vertical gap between tracked positions and the surveyed surface, per course:
-          <b>1.3 to 10.7 millimetres</b>.</p>
+        <p>Average vertical gap between tracked positions and the surveyed surface, per
+          tournament: <b>0.4 to 30 millimetres</b>, median 3.5. Typically about 15 millimetres
+          in 2021&ndash;23, and 1 to 3 millimetres from 2024.</p>
       </div>
     </div>
   </div>
@@ -282,7 +302,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div class="col">
       <p>The ball's path is simulated in 5 millisecond steps. Slope pushes it sideways and
         rolling friction slows it. Friction is set from the green speed (Stimpmeter reading)
-        measured at each tournament. The ball only drops if it reaches the hole slowly enough:
+        measured from tracked putts at each tournament. Only 34 tournaments were tracked, 33 of
+        them in 2026. The rest borrow the speed of the same green at the course's latest tracked
+        tournament, or else the tour median of 12.29 feet. The ball only drops if it reaches the hole slowly enough:
         at most <strong>1.31 metres per second</strong> through the centre, less off-centre.</p>
       <p>For each putt the solver finds:</p>
       <div class="rows">
@@ -346,13 +368,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <h2>Will it go in?</h2>
     <div class="col">
       <p>The solver's outputs are inputs to a statistical model (a generalised additive model,
-        which fits a flexible curve for each input) predicting whether each of the season's
-        putts was holed. It is fitted on the 310,623 putts where the solver found a line.</p>
+        which fits a flexible curve for each input) predicting whether each putt was holed. It is fitted on the 2,022,906 putts where the
+        solver found a line.</p>
 
       <figure>
         <div class="scroller">
         <svg class="plot" viewBox="0 0 700 300" role="img"
-             aria-label="Observed make rate against distance. It falls from 100 percent inside half a metre to about 5 percent at 10 metres.">
+             aria-label="Observed make rate against distance. It falls from 100 percent inside half a metre to about 6 percent at 10 metres.">
           <g stroke="var(--rule-soft)" stroke-width="1">
             <line x1="70" y1="250" x2="660" y2="250"/><line x1="70" y1="208" x2="660" y2="208"/>
             <line x1="70" y1="166" x2="660" y2="166"/><line x1="70" y1="124" x2="660" y2="124"/>
@@ -371,24 +393,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           </g>
           <text x="365" y="292" fill="var(--ink-2)" font-family="Barlow, sans-serif" font-size="12"
                 text-anchor="middle">Length of the putt</text>
-          <polyline points="88,40 113,44 138,72 162,108 187,137 211,153 261,185 310,201 359,213 457,229 556,238 654,240"
+          <polyline points="88,40 113,44 138,73 162,109 187,138 211,159 261,187 310,204 359,214 457,229 556,237 654,240"
                     fill="none" stroke="var(--line)" stroke-width="2.8"
                     stroke-linejoin="round" stroke-linecap="round"/>
           <g fill="var(--line)">
             <circle cx="88" cy="40" r="3.4"/><circle cx="113" cy="44" r="3.4"/>
-            <circle cx="138" cy="72" r="3.4"/><circle cx="162" cy="108" r="3.4"/>
-            <circle cx="187" cy="137" r="3.4"/><circle cx="211" cy="153" r="3.4"/>
-            <circle cx="261" cy="185" r="3.4"/><circle cx="310" cy="201" r="3.4"/>
-            <circle cx="359" cy="213" r="3.4"/><circle cx="457" cy="229" r="3.4"/>
-            <circle cx="556" cy="238" r="3.4"/><circle cx="654" cy="240" r="3.4"/>
+            <circle cx="138" cy="73" r="3.4"/><circle cx="162" cy="109" r="3.4"/>
+            <circle cx="187" cy="138" r="3.4"/><circle cx="211" cy="159" r="3.4"/>
+            <circle cx="261" cy="187" r="3.4"/><circle cx="310" cy="204" r="3.4"/>
+            <circle cx="359" cy="214" r="3.4"/><circle cx="457" cy="229" r="3.4"/>
+            <circle cx="556" cy="237" r="3.4"/><circle cx="654" cy="240" r="3.4"/>
           </g>
-          <line x1="187" y1="137" x2="187" y2="250" stroke="var(--accent)" stroke-width="1"
+          <line x1="194" y1="145" x2="194" y2="250" stroke="var(--accent)" stroke-width="1"
                 stroke-dasharray="3 3"/>
-          <text x="194" y="246" fill="var(--accent)" font-family="IBM Plex Mono, monospace"
-                font-size="11">half go in at 2.6 m</text>
+          <text x="201" y="246" fill="var(--accent)" font-family="IBM Plex Mono, monospace"
+                font-size="11">half go in at 2.5 m</text>
         </svg>
         </div>
-        <figcaption>Observed make rate by distance, all putts. Distance is the dominant input;
+        <figcaption>Observed make rate by distance, all 2.06 million putts. Distance is the dominant input;
           the others adjust this curve.</figcaption>
       </figure>
 
@@ -403,13 +425,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <th>Input</th><th>Shape</th><th>Strength</th><th>Evidence</th>
         </tr></thead>
         <tbody>
-          <tr><td>Distance and window, joined</td><td class="n">13.1</td><td class="n">32,100</td><td class="n sig">overwhelming</td></tr>
-          <tr><td>Average sideways slope along the line</td><td class="n">4.4</td><td class="n">39.5</td><td class="n sig">overwhelming</td></tr>
-          <tr><td>How fast the ball reaches the hole</td><td class="n">2.2</td><td class="n">20.7</td><td class="n sig">very strong</td></tr>
-          <tr><td>Net rise or fall, ball to hole</td><td class="n">4.2</td><td class="n">18.0</td><td class="n sig">strong</td></tr>
-          <tr><td>How much longer the curved path is</td><td class="n">2.9</td><td class="n">11.9</td><td class="n sig">moderate</td></tr>
-          <tr><td>Aim off straight, in hole widths</td><td class="n">1.0</td><td class="n">3.0</td><td class="n dim">weak</td></tr>
-          <tr><td>Aim off straight, as an angle</td><td class="n">1.0</td><td class="n">1.3</td><td class="n dim">none</td></tr>
+          <tr><td>Distance and window, joined</td><td class="n">22.0</td><td class="n">179,704</td><td class="n sig">overwhelming</td></tr>
+          <tr><td>How fast the ball reaches the hole</td><td class="n">2.4</td><td class="n">212.0</td><td class="n sig">overwhelming</td></tr>
+          <tr><td>Average sideways slope along the line</td><td class="n">4.1</td><td class="n">140.5</td><td class="n sig">overwhelming</td></tr>
+          <tr><td>Net rise or fall, ball to hole</td><td class="n">4.9</td><td class="n">86.7</td><td class="n sig">overwhelming</td></tr>
+          <tr><td>How much longer the curved path is</td><td class="n">2.8</td><td class="n">56.7</td><td class="n sig">overwhelming</td></tr>
+          <tr><td>Aim off straight, in hole widths</td><td class="n">3.8</td><td class="n">15.5</td><td class="n sig">moderate</td></tr>
+          <tr><td>Aim off straight, as an angle</td><td class="n">1.9</td><td class="n">1.8</td><td class="n dim">none</td></tr>
         </tbody>
       </table>
       </div>
@@ -422,8 +444,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="eg">
         <p class="lbl">Performance</p>
         <p>Tested on tournaments left out of fitting, log-loss (the standard error measure for
-          probability predictions) is <b>0.27%</b> lower than distance alone. Deviance
-          explained: <b>57.8%</b>.</p>
+          probability predictions) is <b>0.30%</b> lower than distance alone. Trained on
+          2021&ndash;25 and tested on 2026, it is <b>0.23%</b> lower. Deviance explained:
+          <b>57.7%</b>.</p>
       </div>
     </div>
   </div>
@@ -435,12 +458,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   <div>
     <h2>And if it misses?</h2>
     <div class="col">
-      <p>The second model is fitted on the 118,351 putts that missed. It predicts whether
+      <p>The second model is fitted on the 776,132 putts that missed. It predicts whether
         three or more putts were still needed from that position.</p>
       <p>Each putt is re-simulated at 5% firmer and 5% softer than the solved pace, and the
         distance from the hole where each finishes is an input. (Across 162,331 tracked putts,
         tour players' median pace error is 9.8%.)</p>
-      <p>The soft result predicts three-putts; the firm result does not.</p>
+      <p>The soft result predicts three-putts; the firm result barely does.</p>
 
       <figure>
         <p class="key">
@@ -449,7 +472,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         </p>
         <div class="scroller">
         <svg class="plot" viewBox="0 0 700 300" role="img"
-             aria-label="Chance of three or more putts against what a slightly mis-hit stroke leaves, on a 6 metre putt. The soft miss rises from 1.6 to 7.4 percent; the firm miss stays flat near 2 percent.">
+             aria-label="Chance of three or more putts against what a slightly mis-hit stroke leaves, on a 6 metre putt. The soft miss rises from 1.8 to 7.9 percent; the firm miss stays near 2 percent.">
           <g stroke="var(--rule-soft)" stroke-width="1">
             <line x1="70" y1="250" x2="660" y2="250"/><line x1="70" y1="197.5" x2="660" y2="197.5"/>
             <line x1="70" y1="145" x2="660" y2="145"/><line x1="70" y1="92.5" x2="660" y2="92.5"/>
@@ -465,29 +488,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           </g>
           <text x="365" y="292" fill="var(--ink-2)" font-family="Barlow, sans-serif" font-size="12"
                 text-anchor="middle">Where the mis-hit stroke leaves the ball, on a 6 metre putt</text>
-          <polyline points="115,207 184,195 297,167 410,133 637,56" fill="none"
+          <polyline points="115,202 184,190 297,163 410,127 637,42" fill="none"
                     stroke="var(--soft)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
-          <polyline points="115,194 184,195 297,196 410,198 637,197" fill="none"
+          <polyline points="115,189 184,190 297,192 410,193 637,194" fill="none"
                     stroke="var(--firm)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
           <g fill="var(--soft)">
-            <circle cx="115" cy="207" r="3.6"/><circle cx="184" cy="195" r="3.6"/>
-            <circle cx="297" cy="167" r="3.6"/><circle cx="410" cy="133" r="3.6"/>
-            <circle cx="637" cy="56" r="3.6"/>
+            <circle cx="115" cy="202" r="3.6"/><circle cx="184" cy="190" r="3.6"/><circle cx="297" cy="163" r="3.6"/>
+            <circle cx="410" cy="127" r="3.6"/><circle cx="637" cy="42" r="3.6"/>
           </g>
           <g fill="var(--firm)">
-            <circle cx="115" cy="194" r="3.6"/><circle cx="184" cy="195" r="3.6"/>
-            <circle cx="297" cy="196" r="3.6"/><circle cx="410" cy="198" r="3.6"/>
-            <circle cx="637" cy="197" r="3.6"/>
+            <circle cx="115" cy="189" r="3.6"/><circle cx="184" cy="190" r="3.6"/><circle cx="297" cy="192" r="3.6"/>
+            <circle cx="410" cy="193" r="3.6"/><circle cx="637" cy="194" r="3.6"/>
           </g>
-          <text x="637" y="42" fill="var(--soft)" font-family="IBM Plex Mono, monospace"
-                font-size="12" text-anchor="end">7.4%</text>
+          <text x="637" y="30" fill="var(--soft)" font-family="IBM Plex Mono, monospace"
+                font-size="12" text-anchor="end">7.9%</text>
           <text x="637" y="216" fill="var(--firm)" font-family="IBM Plex Mono, monospace"
-                font-size="12" text-anchor="end">2.0%</text>
+                font-size="12" text-anchor="end">2.1%</text>
         </svg>
         </div>
         <figcaption>Model prediction for a 6 metre putt. As the soft finish goes from
           20 centimetres to 2.5 metres from the hole, the chance of three or more rises from
-          <b>1.6% to 7.4%</b>. The firm finish has no effect.</figcaption>
+          <b>1.8% to 7.9%</b>. The firm finish barely moves it.</figcaption>
       </figure>
 
       <h3>Inputs</h3>
@@ -495,24 +516,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <table>
         <thead><tr><th>Input</th><th>Shape</th><th>Strength</th><th>Evidence</th></tr></thead>
         <tbody>
-          <tr><td>Distance</td><td class="n">5.9</td><td class="n">360.7</td><td class="n sig">overwhelming</td></tr>
-          <tr><td>Distance from hole after a 5% soft stroke</td><td class="n">3.3</td><td class="n">110.4</td><td class="n sig">overwhelming</td></tr>
-          <tr><td>Distance from hole after a 5% firm stroke</td><td class="n">2.6</td><td class="n">4.9</td><td class="n dim">none</td></tr>
+          <tr><td>Distance</td><td class="n">6.1</td><td class="n">2,671.7</td><td class="n sig">overwhelming</td></tr>
+          <tr><td>Distance from hole after a 5% soft stroke</td><td class="n">3.8</td><td class="n">707.3</td><td class="n sig">overwhelming</td></tr>
+          <tr><td>Distance from hole after a 5% firm stroke</td><td class="n">2.9</td><td class="n">12.3</td><td class="n sig">moderate</td></tr>
         </tbody>
       </table>
       </div>
       <div class="rows" style="margin-top:18px">
-        <div class="row"><span>Intercept</span><span>&minus;2.345 &plusmn; 0.108</span></div>
-        <div class="row"><span>5% firm stroke runs off the green (yes/no)</span><span>&minus;0.221 &plusmn; 0.153</span></div>
+        <div class="row"><span>Intercept</span><span>&minus;2.340 &plusmn; 0.164</span></div>
+        <div class="row"><span>5% firm stroke runs off the green (yes/no)</span><span>&minus;0.005 &plusmn; 0.052</span></div>
       </div>
       <p style="margin-top:12px;font-size:13.5px;color:var(--ink-3);max-width:66ch">
         Coefficient &plusmn; standard error, on the log-odds scale (0 is no effect).</p>
 
       <div class="eg">
         <p class="lbl">Performance</p>
-        <p><b>4.0%</b> of missed putts needed three or more from that position. Tested on
-          tournaments left out of fitting, log-loss is <b>0.52%</b> lower than distance alone.
-          Deviance explained: <b>15.3%</b>.</p>
+        <p><b>4.2%</b> of missed putts needed three or more from that position. Tested on
+          tournaments left out of fitting, log-loss is <b>0.47%</b> lower than distance alone.
+          Deviance explained: <b>14.6%</b>.</p>
       </div>
     </div>
   </div>
@@ -539,27 +560,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <svg class="plot" viewBox="0 0 700 300" role="img"
              aria-label="Stacked bars showing how the chance of one, two, and three or more putts changes with distance, from 1 metre to 18 metres.">
           <g>
-            <rect x="70" y="53.8" width="66" height="186.2" fill="var(--line)"/>
-            <rect x="70" y="50.2" width="66" height="3.6" fill="var(--accent)" fill-opacity="0.55"/>
-            <rect x="70" y="50.0" width="66" height="0.2" fill="var(--pin)"/>
-            <rect x="156" y="111.2" width="66" height="128.8" fill="var(--line)"/>
-            <rect x="156" y="50.4" width="66" height="60.8" fill="var(--accent)" fill-opacity="0.55"/>
-            <rect x="156" y="50.0" width="66" height="0.4" fill="var(--pin)"/>
-            <rect x="242" y="152.6" width="66" height="87.4" fill="var(--line)"/>
-            <rect x="242" y="50.6" width="66" height="102.0" fill="var(--accent)" fill-opacity="0.55"/>
-            <rect x="242" y="49.8" width="66" height="0.8" fill="var(--pin)"/>
-            <rect x="328" y="195.7" width="66" height="44.3" fill="var(--line)"/>
-            <rect x="328" y="51.9" width="66" height="143.8" fill="var(--accent)" fill-opacity="0.55"/>
-            <rect x="328" y="50.0" width="66" height="1.9" fill="var(--pin)"/>
-            <rect x="414" y="221.2" width="66" height="18.8" fill="var(--line)"/>
-            <rect x="414" y="54.8" width="66" height="166.4" fill="var(--accent)" fill-opacity="0.55"/>
-            <rect x="414" y="50.0" width="66" height="4.8" fill="var(--pin)"/>
-            <rect x="500" y="230.9" width="66" height="9.1" fill="var(--line)"/>
-            <rect x="500" y="63.7" width="66" height="167.2" fill="var(--accent)" fill-opacity="0.55"/>
-            <rect x="500" y="50.0" width="66" height="13.7" fill="var(--pin)"/>
-            <rect x="586" y="236.2" width="66" height="3.8" fill="var(--line)"/>
-            <rect x="586" y="85.3" width="66" height="150.9" fill="var(--accent)" fill-opacity="0.55"/>
-            <rect x="586" y="50.0" width="66" height="35.3" fill="var(--pin)"/>
+            <rect x="70" y="53.7" width="66" height="186.3" fill="var(--line)"/>
+            <rect x="70" y="50.1" width="66" height="3.6" fill="var(--accent)" fill-opacity="0.55"/>
+            <rect x="70" y="50.0" width="66" height="0.1" fill="var(--pin)"/>
+            <rect x="156" y="112.7" width="66" height="127.3" fill="var(--line)"/>
+            <rect x="156" y="50.5" width="66" height="62.2" fill="var(--accent)" fill-opacity="0.55"/>
+            <rect x="156" y="50.0" width="66" height="0.5" fill="var(--pin)"/>
+            <rect x="242" y="157.5" width="66" height="82.5" fill="var(--line)"/>
+            <rect x="242" y="50.8" width="66" height="106.7" fill="var(--accent)" fill-opacity="0.55"/>
+            <rect x="242" y="50.0" width="66" height="0.8" fill="var(--pin)"/>
+            <rect x="328" y="198.0" width="66" height="42.0" fill="var(--line)"/>
+            <rect x="328" y="52.0" width="66" height="146.0" fill="var(--accent)" fill-opacity="0.55"/>
+            <rect x="328" y="50.0" width="66" height="2.0" fill="var(--pin)"/>
+            <rect x="414" y="221.4" width="66" height="18.6" fill="var(--line)"/>
+            <rect x="414" y="55.2" width="66" height="166.2" fill="var(--accent)" fill-opacity="0.55"/>
+            <rect x="414" y="50.0" width="66" height="5.2" fill="var(--pin)"/>
+            <rect x="500" y="230.6" width="66" height="9.4" fill="var(--line)"/>
+            <rect x="500" y="64.3" width="66" height="166.3" fill="var(--accent)" fill-opacity="0.55"/>
+            <rect x="500" y="50.0" width="66" height="14.3" fill="var(--pin)"/>
+            <rect x="586" y="235.6" width="66" height="4.4" fill="var(--line)"/>
+            <rect x="586" y="86.0" width="66" height="149.5" fill="var(--accent)" fill-opacity="0.55"/>
+            <rect x="586" y="50.0" width="66" height="36.0" fill="var(--pin)"/>
           </g>
           <line x1="70" y1="240" x2="652" y2="240" stroke="var(--rule)" stroke-width="1"/>
           <g fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">
@@ -569,9 +590,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
             <text x="619" y="258">18 m</text>
           </g>
           <g fill="var(--ink)" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
-            <text x="103" y="282">1.02</text><text x="189" y="282">1.32</text>
-            <text x="275" y="282">1.54</text><text x="361" y="282">1.78</text>
-            <text x="447" y="282">1.93</text><text x="533" y="282">2.02</text>
+            <text x="103" y="282">1.02</text><text x="189" y="282">1.33</text>
+            <text x="275" y="282">1.57</text><text x="361" y="282">1.79</text>
+            <text x="447" y="282">1.93</text><text x="533" y="282">2.03</text>
             <text x="619" y="282">2.17</text>
           </g>
           <text x="70" y="296" fill="var(--ink-3)" font-family="Barlow, sans-serif" font-size="11.5">
@@ -672,8 +693,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
       <h3>3. Apply a minimum</h3>
       <p>The chance of three or more is never set below that of a missed putt of the same
-        length, from a distance-only version of the three-putt model: <strong>0.8%</strong> at
-        1.8 metres, 1.7% at 6 metres, 19.6% at 18 metres. Without it, a no-line position could
+        length, from a distance-only version of the three-putt model: <strong>0.9%</strong> at
+        1.8 metres, 1.9% at 6 metres, 20.2% at 18 metres. Without it, a no-line position could
         score better than an ordinary putt of the same length.</p>
     </div>
   </div>
@@ -685,12 +706,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   <div>
     <h2>Player ability</h2>
     <div class="col">
-      <p>Adding a term for each player to the one-putt model improves it: log-loss falls
-        <strong>0.34%</strong> below distance alone, against 0.27% without players.</p>
+      <p>The one-putt model can include a term for each player. Players differ by
+        <strong>0.10</strong> on the log-odds scale (one standard deviation). Estimates from
+        2021&ndash;25 improve predictions of 2026 putts, but only slightly: log-loss falls a further
+        <strong>0.03%</strong> beyond the geometry.</p>
       <p>The maps leave it out because of compute. They are built from
         <strong>1.93 million</strong> precomputed solves, and a per-player version would repeat
-        them for each of 452 players. The maps show the tour average.</p>
-      <p>Player estimates for the 2026 season so far:</p>
+        them for each player. The maps show the tour average.</p>
+      <p>Career estimates, 2021&ndash;26:</p>
 
       <figure>
         <p class="key">
@@ -699,13 +722,38 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         </p>
         <div class="scroller">
           <svg id="players" class="plot" viewBox="0 0 700 340" role="img"
-               aria-label="Every qualifying player's putting estimate for the 2026 season, sorted best to worst, each with an uncertainty bar. Most bars overlap zero."></svg>
+               aria-label="Every qualifying player's career putting estimate for 2021 to 2026, sorted best to worst, each with an uncertainty bar. Most bars overlap zero."></svg>
         </div>
-        <figcaption>209 players with at least 300 putts, on the log-odds scale (0 is the field
-          average). The top estimate, <b>+0.21</b>, means 1.23 times the field's odds of holing
-          the same putt; the bottom, &minus;0.18, means 0.84 times. <b>195 of 209</b> intervals
+        <figcaption>498 players with at least 300 putts, on the log-odds scale (0 is the field
+          average). The top estimate, <b>+0.33</b>, means 1.39 times the field's odds of holing
+          the same putt; the bottom, &minus;0.33, means 0.72 times. <b>380 of 498</b> intervals
           include zero.</figcaption>
       </figure>
+
+      <h3>Every player</h3>
+      <p>The same 498 estimates. The last column, <b>50% putt</b>, turns each one into a make rate:
+        on a putt the field holes half the time, how often this player holes it. Estimates in colour have a 95%
+        interval that excludes zero. Click a heading to sort.</p>
+      <input id="pfind" class="pfind" type="search" placeholder="Find a player" aria-label="Find a player">
+      <div class="ptable">
+        <table id="ptab">
+          <thead><tr>
+            <th data-k="0">#</th><th data-k="1" class="nm">Player</th><th data-k="2">Seasons</th>
+            <th data-k="3">Putts</th><th data-k="4">Estimate</th><th data-k="5">95% interval</th>
+            <th data-k="7">50% putt</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="pcount" id="pcount"></p>
+
+      <h3>Over time</h3>
+      <p>Most of a player's putting ability carries from one season to the next. Season-to-season
+        changes are about a third the size of the differences between players, so about
+        <strong>88%</strong> of the variation is stable. Of 214 players with enough putts in three
+        or more seasons, <strong>none</strong> has a change from first to last season clearly
+        different from zero; about 11 would be expected by chance. Three-putt avoidance varies
+        more from season to season than holing does.</p>
     </div>
   </div>
 </section>
@@ -720,10 +768,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <p><b>No-line positions are pessimistic.</b> From the 1,166 real putts, players holed
           5.0% and took three or more 23.2% of the time; the model gives about 56%. The survey
           ends at the green's edge, so putting via the fringe is not modelled.</p>
-        <p><b>Long putts are extrapolated.</b> 99.87% of putts were under 25 metres. Maps cover
+        <p><b>Long putts are extrapolated.</b> 99.88% of putts were under 25 metres. Maps cover
           the whole green, including the far side of greens shared by two holes.</p>
-        <p><b>Two events use an assumed green speed.</b> They have no tracking data, so the
-          season median is used and the page is marked "assumed".</p>
+        <p><b>Most tournaments use a borrowed green speed</b> (step 2). Tested against tournaments
+          where it was measured, borrowing does not make predictions worse. Two of the 31 course
+          pages use the tour median and are marked "assumed".</p>
+        <p><b>The maps were drawn with an earlier fit</b>, on 2026 putts only. Clicking a putt
+          uses the current model. For 9 in 10 real putts the two differ by under 1
+          percentage point.</p>
         <p><b>Detail under 35 centimetres is not captured</b>, nor are grain, wind or surface
           wear.</p>
       </div>
@@ -742,18 +794,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   <div>25 cm height grid &middot; 5 millisecond simulation steps &middot; models tested on
     held-out tournaments &middot; green, hole location, tournament and player effects excluded
     from the maps</div>
-  <div>2026 PGA Tour season &middot; 312,183 putts across 31 courses</div>
+  <div>PGA Tour 2021&ndash;26 &middot; 2,022,906 putts from 195 tournaments &middot; maps for 31
+    courses from 2026</div>
 </footer>
 
 </div>
 
-<script id="playerdata" type="application/json">[["Jacob Bridgeman",2011,0.2075,0.0572],["Maverick McNealy",1784,0.1668,0.0606],["Scottie Scheffler",1642,0.1548,0.0618],["Vince Whaley",1344,0.131,0.0657],["Harry Hall",1698,0.1245,0.0616],["Eric Cole",1963,0.1242,0.0583],["Russell Henley",1590,0.1229,0.0623],["Chandler Phillips",1526,0.1194,0.0628],["Denny McCarthy",1996,0.1156,0.0587],["Beau Hossler",1521,0.1152,0.0634],["Sam Burns",1557,0.1146,0.0628],["A.J. Ewart",1741,0.1141,0.0609],["Davis Riley",1454,0.1124,0.0643],["Troy Merritt",599,0.1094,0.0775],["Ryan Gerard",2084,0.1067,0.0575],["Robert MacIntyre",1681,0.1044,0.0622],["Akshay Bhatia",1576,0.1024,0.0623],["Michael Kim",2020,0.1008,0.0585],["Matt McCarty",1966,0.0985,0.059],["Seamus Power",1468,0.0934,0.064],["Erik van Rooyen",1417,0.0902,0.0648],["Wyndham Clark",1708,0.0885,0.061],["Christiaan Bezuidenhout",1772,0.0852,0.0609],["Rasmus Højgaard",1361,0.0816,0.066],["Viktor Hovland",1580,0.0814,0.0631],["Jonathan Byrd",442,0.0813,0.0809],["Alex Noren",1617,0.081,0.0635],["Chris Gotterup",1960,0.0806,0.0595],["Mackenzie Hughes",1737,0.0802,0.062],["Sam Ryder",938,0.0798,0.0711],["Matt Kuchar",1094,0.0786,0.0693],["Sungjae Im",1712,0.0771,0.0625],["Mac Meissner",1821,0.077,0.0605],["Peter Malnati",1341,0.0769,0.0651],["Takumi Kanaya",1651,0.0714,0.0619],["Zach Bauchou",1794,0.0696,0.06],["David Lipsky",1268,0.0684,0.0666],["Keita Nakajima",1132,0.0675,0.0691],["Max Greyserman",1524,0.0673,0.0632],["Ben James",750,0.0654,0.0747],["Rickie Fowler",1730,0.0649,0.0625],["Max Homa",1589,0.0645,0.0629],["Jake Knapp",1344,0.0621,0.0653],["Hayden Springer",803,0.0605,0.0735],["Harris English",1650,0.0576,0.0628],["Michael Brennan",1769,0.0563,0.0604],["Paul Waring",447,0.0536,0.0811],["Min Woo Lee",1647,0.0534,0.0626],["Andrew Putnam",1682,0.0532,0.0624],["Chad Ramey",1734,0.053,0.0618],["Ben Silverman",820,0.0527,0.0734],["Ludvig Åberg",1525,0.0499,0.0636],["Austin Eckroat",1697,0.0492,0.0614],["Karl Vilips",1451,0.049,0.0642],["Patrick Rodgers",1939,0.0486,0.0599],["Stephan Jaeger",1586,0.0471,0.063],["Alex Smalley",2012,0.0466,0.0587],["S.H. Kim",756,0.0456,0.0747],["Tyler Collet",351,0.0446,0.0834],["Ricky Castillo",1846,0.0438,0.0608],["Jordan Spieth",1881,0.0433,0.0605],["Matt Fitzpatrick",1734,0.0424,0.0618],["Webb Simpson",756,0.0407,0.0742],["Nico Echavarria",1857,0.0393,0.0602],["Brandt Snedeker",1242,0.039,0.0673],["Ben Griffin",1837,0.037,0.0607],["Ben Kohles",929,0.0355,0.0721],["Lee Hodges",1518,0.0298,0.064],["Sahith Theegala",2185,0.0289,0.0576],["Matthieu Pavon",1406,0.0274,0.0651],["Blades Brown",753,0.0249,0.0744],["Shane Lowry",1281,0.0241,0.0671],["Kristoffer Reitan",1692,0.0234,0.0617],["Jason Day",1140,0.0224,0.0687],["Camilo Villegas",1026,0.0217,0.0697],["Rory McIlroy",1054,0.0212,0.0705],["Thomas Rosenmueller",319,0.0212,0.084],["Sudarshan Yellamaraju",1816,0.0208,0.0605],["Casey Jarvis",346,0.0197,0.0842],["Sami Valimaki",766,0.0191,0.0742],["Adrien Saddier",1185,0.017,0.0682],["Kevin Roy",1894,0.0168,0.0604],["Cameron Champ",385,0.0166,0.0829],["Jimmy Stanger",1144,0.0165,0.0683],["Nick Taylor",1993,0.0165,0.0591],["Nicolai Højgaard",1783,0.0164,0.0612],["Taylor Moore",1313,0.0141,0.0676],["Hideki Matsuyama",2088,0.0139,0.0577],["Brendon Todd",390,0.0123,0.0819],["Adrien Dumont de Chassart",1377,0.0121,0.0661],["Pierceson Coody",1897,0.012,0.0601],["Patrick Fishburn",1544,0.0113,0.064],["Pontus Nyholm",1447,0.0112,0.0642],["Gary Woodland",1735,0.0107,0.0609],["Zac Blair",975,0.0105,0.0714],["Preston Stout",353,0.0092,0.0832],["Adam Scott",1644,0.009,0.0633],["Kevin Streelman",1089,0.0085,0.0692],["Steven Fisk",1619,0.0077,0.0628],["Ryan Fox",1590,0.0068,0.0628],["Jackson Koivun",641,0.0067,0.0771],["Davis Chatfield",1352,0.006,0.0659],["David Skinns",924,0.0055,0.0717],["Justin Rose",1310,0.0054,0.0664],["Tommy Fleetwood",1659,0.0052,0.0629],["Justin Lower",1261,0.0018,0.0662],["Xander Schauffele",1666,0.0017,0.0624],["Kris Ventura",1222,0.0013,0.0678],["Chan Kim",781,0.0008,0.0734],["J.T. Poston",1756,-0.0001,0.0622],["Collin Morikawa",1286,-0.0025,0.0664],["Will Gordon",463,-0.0038,0.0806],["Billy Horschel",1777,-0.0042,0.0616],["Danny Willett",678,-0.0052,0.0764],["Zecheng Dou",1613,-0.0064,0.0639],["Keith Mitchell",1944,-0.0066,0.0587],["Rasmus Neergaard-Petersen",1248,-0.0077,0.0677],["Gordon Sargent",1034,-0.0095,0.0706],["Austin Cook",301,-0.0099,0.0846],["Carson Young",572,-0.0099,0.0778],["David Ford",658,-0.0122,0.077],["Isaiah Salinda",411,-0.0132,0.0816],["Nick Dunlap",1234,-0.0134,0.0667],["Paul Peterson",746,-0.0139,0.0747],["Luke List",546,-0.015,0.0792],["Daniel Berger",1359,-0.0161,0.0659],["Jackson Suber",1464,-0.0162,0.0642],["Haotong Li",1332,-0.0162,0.066],["Kurt Kitayama",1777,-0.0164,0.0615],["Si Woo Kim",2136,-0.0165,0.0572],["Stefano Mazzoli",361,-0.0176,0.0834],["Tom Kim",2131,-0.0186,0.0578],["Doug Ghim",1500,-0.0202,0.0645],["Garrick Higgo",1423,-0.0218,0.0648],["Dylan Wu",1326,-0.0219,0.0664],["Brice Garnett",1296,-0.0219,0.0671],["Keegan Bradley",1603,-0.023,0.0633],["Matt Wallace",1313,-0.0232,0.0668],["Emiliano Grillo",1597,-0.0235,0.0626],["Aldrich Potgieter",1413,-0.0241,0.0649],["Trace Crowe",884,-0.0268,0.072],["Ryo Hisatsune",2335,-0.0278,0.056],["Patrick Cantlay",1536,-0.0283,0.0639],["Cameron Young",1739,-0.029,0.0616],["Matti Schmid",1608,-0.0297,0.0637],["Marco Penge",1042,-0.0326,0.0702],["Robert Streb",352,-0.0334,0.0834],["Joe Highsmith",1799,-0.0337,0.0608],["Cam Davis",1035,-0.0344,0.0706],["Brian Harman",1759,-0.0349,0.0614],["Corey Conners",1826,-0.0353,0.061],["Jordan Smith",1912,-0.0363,0.0602],["Tom Hoge",2054,-0.0369,0.0578],["Harry Higgs",558,-0.0389,0.0783],["Aaron Rai",1380,-0.0394,0.0659],["S.Y. Noh",355,-0.0408,0.0833],["Kevin Yu",1648,-0.0424,0.0625],["Kensei Hirata",1461,-0.0439,0.0654],["Brooks Koepka",1045,-0.0446,0.07],["Jhonattan Vegas",1246,-0.0447,0.0673],["Alex Fitzpatrick",1094,-0.0451,0.07],["Adam Hadwin",647,-0.0451,0.0769],["J.J. Spaun",1757,-0.0468,0.0616],["Neal Shipley",1359,-0.0479,0.0655],["Nick Hardy",575,-0.0479,0.0775],["Rico Hoey",2057,-0.0484,0.0588],["Michael Thorbjornsen",1818,-0.0484,0.0615],["Christo Lamprecht",1162,-0.0489,0.0682],["Sepp Straka",1557,-0.0496,0.0633],["Patton Kizzire",1218,-0.0534,0.0673],["Luke Clanton",1323,-0.0536,0.0656],["Fabián Gómez",564,-0.0541,0.079],["Jesper Svensson",981,-0.0543,0.0716],["Dan Brown",923,-0.0558,0.0722],["Thorbjørn Olesen",1264,-0.0559,0.0673],["Brian Campbell",1536,-0.0559,0.0635],["John VanDerLaan",1428,-0.0603,0.0655],["William Mouw",1474,-0.0604,0.0643],["Davis Thompson",1621,-0.0616,0.063],["Adam Schenk",1461,-0.0623,0.0641],["John Parry",1551,-0.0642,0.0639],["Adam Svensson",1339,-0.0674,0.0653],["Justin Thomas",1420,-0.0678,0.0654],["Charley Hoffman",753,-0.0702,0.0746],["Ryan Brehm",413,-0.0707,0.0821],["Johnny Keefer",1745,-0.0712,0.0621],["Tyler Duncan",462,-0.073,0.0805],["Aaron Wise",762,-0.0734,0.0752],["Danny Walker",1528,-0.0742,0.0639],["Lanto Griffin",1176,-0.0747,0.069],["Bud Cauley",1954,-0.0776,0.0602],["Jeremy Paul",632,-0.0815,0.0767],["Sam Stevens",1924,-0.0845,0.06],["Max McGreevy",1769,-0.0847,0.0613],["Chris Kirk",1449,-0.0866,0.0645],["Hank Lebioda",1550,-0.0869,0.0637],["Rafael Campos",1166,-0.0876,0.0692],["Taylor Pendrith",2041,-0.0918,0.0593],["Jeffrey Kang",1272,-0.0965,0.0662],["Chandler Blanchet",1591,-0.0978,0.0633],["Tony Finau",2015,-0.1016,0.0597],["Joel Dahmen",1678,-0.1034,0.0623],["Austin Smotherman",1690,-0.1242,0.0622],["Andrew Novak",1740,-0.1325,0.0623],["Ben Martin",604,-0.1344,0.0781],["Lucas Glover",1682,-0.1454,0.0624],["Mark Hubbard",1696,-0.1508,0.0625],["Marcelo Rozo",1150,-0.1593,0.0688],["Alejandro Tosti",1227,-0.1767,0.068]]</script>
+<script id="playerdata" type="application/json">[["Taylor Montgomery",5042,0.3289,0.042,2022,2026],["Denny McCarthy",11681,0.2567,0.0297,2021,2026],["Jacob Bridgeman",6820,0.2486,0.0367,2022,2026],["Sam Burns",9541,0.247,0.0323,2021,2026],["Harry Hall",8140,0.2371,0.0345,2022,2026],["Tyrrell Hatton",3199,0.2071,0.0505,2021,2026],["Cameron Smith",1759,0.203,0.0615,2021,2022],["Maverick McNealy",10259,0.1885,0.0315,2021,2026],["Brendon Todd",7838,0.1881,0.0352,2021,2026],["Mackenzie Hughes",10406,0.1801,0.0317,2021,2026],["Christiaan Bezuidenhout",9677,0.1777,0.0322,2021,2026],["Harris English",9006,0.1753,0.0336,2021,2026],["Alex Noren",7466,0.1743,0.0367,2021,2026],["S.H. Kim",5882,0.1681,0.04,2022,2026],["Max Greyserman",5756,0.1677,0.0404,2024,2026],["Matt Fitzpatrick",7897,0.165,0.0355,2021,2026],["Justin Suh",4606,0.1641,0.0444,2021,2024],["Sami Valimaki",4334,0.1588,0.045,2024,2026],["Eric Cole",9683,0.1588,0.0317,2021,2026],["Sam Ryder",10242,0.157,0.0312,2021,2026],["Beau Hossler",10886,0.1561,0.0309,2021,2026],["Chesson Hadley",7147,0.1552,0.0367,2021,2025],["Jon Rahm",3292,0.1544,0.051,2021,2026],["Patrick Flavin",420,0.1511,0.0867,2022,2022],["Matt McCarty",4532,0.1503,0.0446,2024,2026],["Vince Whaley",9102,0.1458,0.0334,2021,2026],["Dustin Johnson",1356,0.144,0.0669,2021,2022],["Kelly Kraft",4381,0.1416,0.045,2022,2024],["Martin Trainer",4469,0.1389,0.0449,2021,2025],["Wyndham Clark",9584,0.1379,0.0323,2021,2026],["Lucas Herbert",2115,0.1338,0.0586,2021,2023],["Chad Ramey",10210,0.1335,0.0315,2022,2026],["Thomas Detry",5083,0.1304,0.0426,2023,2025],["Billy Horschel",8181,0.1303,0.0349,2021,2026],["Rory McIlroy",6546,0.1298,0.0385,2021,2026],["Nico Echavarria",6961,0.1291,0.0372,2023,2026],["Matt Kuchar",8467,0.129,0.0345,2021,2026],["Brian Gay",2161,0.1288,0.0586,2021,2023],["Viktor Hovland",7566,0.1286,0.0355,2021,2026],["Frankie Capan III",1884,0.1274,0.0612,2023,2026],["Marc Leishman",2009,0.1266,0.0598,2021,2022],["Peter Malnati",10412,0.1264,0.0312,2021,2026],["Xander Schauffele",7843,0.1249,0.0355,2021,2026],["Sungjae Im",11052,0.1231,0.0309,2021,2026],["Takumi Kanaya",4014,0.1215,0.0468,2022,2026],["Robert MacIntyre",5947,0.1202,0.0402,2021,2026],["Ben Griffin",9236,0.1199,0.0333,2022,2026],["Bryson DeChambeau",901,0.1178,0.0744,2021,2022],["Andrew Putnam",11179,0.1176,0.0307,2021,2026],["A.J. Ewart",2440,0.1172,0.0562,2022,2026],["Justin Rose",6346,0.1168,0.0387,2021,2026],["Max Homa",9422,0.1157,0.0325,2021,2026],["Michael Brennan",2446,0.1154,0.0557,2022,2026],["Rhein Gibson",510,0.1137,0.0854,2021,2024],["Kihei Akina",549,0.1115,0.0824,2024,2026],["Ben Silverman",5713,0.1102,0.0406,2022,2026],["Jake Knapp",5387,0.1092,0.0417,2023,2026],["Tommy Fleetwood",7479,0.1091,0.0366,2021,2026],["Jim Knous",1306,0.1086,0.0685,2021,2025],["Hayden Springer",4819,0.1077,0.0433,2023,2026],["Zach Johnson",6173,0.1073,0.0396,2021,2026],["Justin Lower",9377,0.1055,0.0324,2022,2026],["Ian Poulter",1409,0.1034,0.067,2021,2022],["Davis Riley",9565,0.1034,0.0324,2021,2026],["Adam Scott",7923,0.1014,0.0355,2021,2026],["Patrick Cantlay",7913,0.1014,0.0355,2021,2026],["Jason Day",7351,0.1011,0.0369,2021,2026],["Adam Long",5661,0.1004,0.0411,2021,2026],["Pat Perez",2024,0.0997,0.0603,2021,2022],["Ben Taylor",4257,0.0981,0.0462,2021,2024],["Chris Gotterup",6905,0.0978,0.0377,2022,2026],["Kevin Kisner",5595,0.0973,0.0414,2021,2026],["Akshay Bhatia",7597,0.0956,0.0357,2021,2026],["Peter Kuest",1250,0.0955,0.0693,2023,2024],["Sepp Straka",9751,0.0953,0.0324,2021,2026],["Chandler Phillips",6238,0.0951,0.0386,2023,2026],["Min Woo Lee",5469,0.0944,0.0414,2021,2026],["Brandt Snedeker",7171,0.0933,0.0368,2021,2026],["Jackson Koivun",1954,0.0931,0.0603,2024,2026],["Michael Kim",9027,0.0926,0.0334,2021,2026],["Brian Harman",10429,0.0922,0.0315,2021,2026],["Matti Schmid",6818,0.0919,0.038,2022,2026],["Kevin Na",1557,0.0903,0.0649,2021,2022],["Seamus Power",10001,0.0896,0.0317,2021,2026],["Matthieu Pavon",5119,0.0895,0.0424,2024,2026],["Trace Crowe",3565,0.089,0.0486,2023,2026],["Ryan Fox",5261,0.0887,0.042,2023,2026],["Blades Brown",1771,0.0886,0.0622,2024,2026],["Scottie Scheffler",9185,0.0882,0.0332,2021,2026],["J.T. Poston",11079,0.088,0.0309,2021,2026],["Ludvig Aberg",5830,0.0861,0.0402,2022,2026],["Zach Bauchou",2503,0.0842,0.0553,2023,2026],["Adam Hadwin",9336,0.0828,0.0329,2021,2026],["Nick Dunlap",5445,0.0826,0.0407,2024,2026],["Jonathan Byrd",3971,0.0815,0.0474,2021,2026],["Patrick Reed",1910,0.0804,0.0615,2021,2026],["Alexander Björk",1057,0.08,0.0724,2024,2024],["Matthew Anderson",342,0.0789,0.0893,2024,2026],["Quade Cummins",2099,0.0756,0.0593,2021,2025],["Fred Biondi",486,0.0753,0.0852,2023,2025],["Sahith Theegala",10765,0.0752,0.031,2021,2026],["Keith Mitchell",10644,0.0745,0.0305,2021,2026],["Victor Perez",3790,0.0723,0.0489,2021,2026],["Aaron Baddeley",5696,0.0721,0.0412,2021,2026],["Rasmus Hojgaard",3543,0.0701,0.0497,2022,2026],["Carson Young",6567,0.0696,0.0378,2023,2026],["Cameron Young",9226,0.0683,0.0329,2022,2026],["Pierceson Coody",5971,0.0679,0.04,2023,2026],["Nick Taylor",10672,0.0669,0.0309,2021,2026],["Jason Kokrak",1900,0.0665,0.0614,2021,2022],["Sam Bairstow",453,0.0661,0.0872,2024,2026],["Braden Thornberry",1455,0.0653,0.0674,2022,2025],["Luke Donald",3221,0.0651,0.0517,2021,2025],["Nicolai Hojgaard",4693,0.065,0.0445,2022,2026],["Russell Henley",8927,0.0648,0.0335,2021,2026],["Tyler Collet",608,0.0648,0.0817,2023,2026],["Richy Werenski",4285,0.0647,0.0458,2021,2024],["Adam Schenk",11022,0.0642,0.0305,2021,2026],["S.Y. Noh",3815,0.0641,0.0485,2022,2026],["Taylor Moore",10158,0.0635,0.0323,2022,2026],["Andy Sullivan",457,0.063,0.087,2023,2026],["Kevin Tway",6459,0.0626,0.0396,2021,2025],["Matthew Wolff",1504,0.0624,0.066,2021,2022],["Stephan Jaeger",10841,0.0623,0.031,2021,2026],["Abraham Ancer",1786,0.0613,0.0625,2021,2022],["Niklas Norgaard Moller",1390,0.0608,0.069,2022,2026],["Patrick Rodgers",11980,0.0608,0.0298,2021,2026],["Rory Sabbatini",2563,0.0605,0.0545,2021,2024],["Ricky Barnes",1256,0.0602,0.07,2021,2023],["Patrick Fishburn",5702,0.0602,0.0414,2024,2026],["Yannik Paul",360,0.0579,0.09,2022,2025],["Erik van Rooyen",8478,0.0577,0.0343,2021,2026],["Greg Chalmers",1250,0.0569,0.0695,2021,2023],["Joaquin Niemann",2142,0.0545,0.0587,2021,2022],["Doc Redman",4492,0.0545,0.0448,2021,2025],["Danny Willett",4182,0.0539,0.0465,2021,2026],["Adrien Saddier",1671,0.0536,0.0645,2023,2026],["Danny Lee",2006,0.0536,0.0593,2021,2023],["K.H. Lee",7622,0.0526,0.036,2021,2026],["Brian Campbell",3018,0.0516,0.0519,2025,2026],["Hank Lebioda",5696,0.0514,0.0407,2021,2026],["Rickie Fowler",9321,0.051,0.0335,2021,2026],["Alejandro Del Rey",450,0.0505,0.0862,2023,2026],["Jacques Kruyswijk",344,0.0499,0.0909,2024,2026],["Kristoffer Reitan",1810,0.0496,0.0625,2025,2026],["Scott Jamieson",396,0.0495,0.0875,2022,2026],["Emiliano Grillo",11094,0.048,0.0304,2021,2026],["Tom Hoge",11212,0.0479,0.0299,2021,2026],["Harry Higgs",7092,0.0478,0.0371,2021,2026],["Guido Migliozzi",341,0.0478,0.0907,2021,2026],["Rikuya Hoshino",1076,0.0476,0.0707,2022,2026],["Marcus Armitage",363,0.047,0.0894,2024,2026],["Cristobal Del Solar",1690,0.0467,0.0631,2023,2025],["Thorbjørn Olesen",3973,0.0463,0.0477,2024,2026],["Jordan Spieth",8618,0.0457,0.0345,2021,2026],["Ricky Castillo",4119,0.0457,0.0469,2024,2026],["Kris Ventura",4639,0.0456,0.045,2021,2026],["Manuel Elvira",411,0.0454,0.0866,2024,2026],["Michael Thorbjornsen",5121,0.0443,0.0425,2022,2026],["John Senden",372,0.0434,0.0888,2021,2022],["Sudarshan Yellamaraju",2333,0.0433,0.0573,2025,2026],["Jonas Blixt",1994,0.0432,0.0609,2021,2023],["Michael Thompson",3956,0.0427,0.0478,2021,2026],["Brice Garnett",9096,0.0416,0.0339,2021,2026],["Ben Crane",1079,0.0415,0.0732,2021,2023],["Sebastian Cappelen",347,0.0412,0.0891,2021,2021],["David Lingmerth",2896,0.0411,0.0528,2021,2026],["Todd Clements",402,0.0408,0.0879,2023,2026],["Garrick Higgo",8250,0.0404,0.035,2021,2026],["Wilson Furr",1539,0.0402,0.065,2023,2025],["Roger Sloan",4480,0.0389,0.0447,2021,2026],["Emilio Gonzalez",486,0.0388,0.0858,2024,2026],["Mason Andersen",1281,0.038,0.068,2025,2025],["Ren Yonezawa",321,0.0374,0.0901,2026,2026],["Jason Bohn",343,0.0367,0.0897,2021,2022],["Matt Wallace",7457,0.0364,0.0367,2021,2026],["Paul Peterson",2796,0.0363,0.0536,2024,2026],["Louis Oosthuizen",1228,0.0354,0.0693,2021,2022],["Phil Mickelson",873,0.0354,0.0753,2021,2022],["Scott Brown",1965,0.035,0.0608,2021,2023],["Marcel Siem",311,0.0341,0.0914,2022,2026],["Cam Davis",9629,0.0341,0.0323,2021,2026],["Sung Kang",3500,0.034,0.0495,2021,2025],["Cameron Champ",6771,0.0339,0.0381,2021,2026],["Andrew Landry",2971,0.0336,0.0526,2021,2026],["Wilco Nienaber",336,0.0334,0.0892,2021,2021],["David Hearn",1376,0.0334,0.0673,2021,2025],["Sebastián Muñoz",2656,0.0325,0.0543,2021,2023],["Nate Lashley",7695,0.0324,0.0361,2021,2025],["Erik Barnes",2222,0.0321,0.0583,2023,2025],["Scott Stallings",5111,0.0318,0.0426,2021,2024],["D.A. Points",848,0.031,0.0768,2021,2023],["Anders Albertson",1692,0.0307,0.0636,2023,2025],["Keegan Bradley",9600,0.0305,0.0328,2021,2026],["Pontus Nyholm",1938,0.0302,0.0606,2026,2026],["Stuart Macdonald",344,0.0299,0.0898,2022,2024],["Kaito Onishi",1377,0.0298,0.0676,2023,2025],["Adrien Dumont de Chassart",3873,0.0293,0.0483,2024,2026],["Brian Stuard",4138,0.0292,0.0469,2021,2025],["Brooks Koepka",2543,0.0287,0.0549,2021,2026],["Mac Meissner",6339,0.0286,0.039,2022,2026],["Willie Mack III",592,0.0281,0.0821,2021,2026],["Austin Eckroat",8695,0.0279,0.0341,2021,2026],["Tom Kim",8588,0.0265,0.0342,2022,2026],["Taylor Pendrith",10442,0.0243,0.0317,2021,2026],["Graeme McDowell",857,0.0241,0.0765,2021,2022],["Justin Thomas",8293,0.0238,0.0347,2021,2026],["David Skinns",6541,0.0233,0.0385,2022,2026],["Hudson Swafford",2025,0.023,0.0601,2021,2022],["Raul Pereda",1229,0.023,0.0695,2023,2024],["Luke Clanton",4087,0.0229,0.0459,2024,2026],["Angel Hidalgo Portillo",351,0.0226,0.0907,2023,2026],["Jimmy Stanger",2331,0.0224,0.0574,2024,2026],["Jorge Campillo",1380,0.022,0.0683,2024,2026],["Dylan Wu",8388,0.0215,0.0348,2022,2026],["Tyson Alexander",3758,0.0204,0.0488,2023,2024],["Sam Bennett",750,0.0201,0.0782,2022,2024],["Jayden Schaper",338,0.0201,0.0904,2023,2026],["Bubba Watson",980,0.02,0.0742,2021,2022],["Karl Vilips",3332,0.0198,0.0505,2025,2026],["Danny Walker",3504,0.0198,0.0494,2025,2026],["Neal Shipley",3047,0.0195,0.0518,2024,2026],["Hideki Matsuyama",9287,0.0193,0.0331,2021,2026],["Keita Nakajima",1871,0.0193,0.0625,2022,2026],["Greg Koch",511,0.0192,0.0845,2022,2026],["Conrad Shindler",347,0.0182,0.0899,2022,2022],["Paul Casey",1044,0.018,0.0731,2021,2022],["Haotong Li",2290,0.0179,0.0582,2022,2026],["Sean O'Hair",2828,0.0178,0.0537,2021,2026],["Lukas Nemecz",339,0.0175,0.0901,2022,2024],["Ryan Gerard",5891,0.0171,0.0404,2023,2026],["William Mouw",3569,0.0164,0.0492,2023,2026],["Sergio Garcia",1193,0.0161,0.071,2021,2022],["Kyle Reifers",514,0.0147,0.0854,2022,2024],["Aaron Cockerill",527,0.0138,0.0853,2022,2025],["Tom Vaillant",406,0.0134,0.087,2024,2026],["Webb Simpson",6422,0.0124,0.0389,2021,2026],["Sam Stevens",9009,0.0107,0.0338,2022,2026],["Rob Oppenheim",628,0.0103,0.0812,2021,2021],["Nick Hardy",8151,0.0096,0.0348,2022,2026],["Alvaro Ortiz",617,0.0094,0.0821,2022,2026],["Ryan McCormick",1450,0.0093,0.0679,2024,2024],["Mark Hubbard",11375,0.0093,0.0306,2021,2026],["Tano Goya",1797,0.009,0.063,2023,2023],["Kiradech Aphibarnrat",1638,0.0088,0.0642,2021,2026],["Aaron Wise",5128,0.0084,0.0426,2021,2026],["Johnson Wagner",630,0.0083,0.0822,2021,2022],["Christo Lamprecht",1729,0.0083,0.0628,2024,2026],["Paul Waring",1285,0.0078,0.0694,2024,2026],["Cameron Tringale",2435,0.0074,0.0572,2021,2022],["Romain Langasque",353,0.0074,0.0899,2025,2026],["Troy Merritt",7295,0.0071,0.0367,2021,2026],["Parker McLachlin",472,0.007,0.0857,2021,2023],["Ricardo Gouveia",466,0.0062,0.0858,2022,2026],["Shane Lowry",7287,0.006,0.0371,2021,2026],["Kevin Chappell",3724,0.0059,0.049,2021,2025],["Rasmus Neergaard-Petersen",1973,0.0059,0.0614,2025,2026],["Lee Hodges",10681,0.0058,0.0315,2021,2026],["Mike Weir",471,0.0056,0.0858,2022,2026],["Gary Woodland",8936,0.0053,0.0339,2021,2026],["Tom Lewis",864,0.0052,0.0768,2021,2022],["Matthew Riedel",1422,0.0043,0.0676,2025,2025],["Anirban Lahiri",2355,0.0043,0.0575,2021,2022],["Taiga Semikawa",631,0.0035,0.0814,2023,2024],["Jeong Weon Ko",464,0.0034,0.0853,2023,2026],["Jordan Smith",2676,0.0021,0.0552,2025,2026],["Mark Anderson",506,0.0018,0.0846,2021,2021],["Dylan Frittelli",4697,0.0017,0.0444,2021,2026],["Harold Varner III",2229,0.0012,0.059,2021,2022],["Myles Creighton",301,0.0008,0.0913,2022,2025],["Collin Morikawa",7623,0.0001,0.0358,2021,2026],["Marcus Helligkilde",356,0,0.0891,2022,2026],["John Huh",2481,-0.0001,0.0556,2021,2023],["Casey Jarvis",577,-0.0002,0.0833,2024,2026],["Cooper Musselman",347,-0.0006,0.0891,2024,2026],["Lanto Griffin",8177,-0.0006,0.0352,2021,2026],["Nicolai Von Dellingshausen",354,-0.0008,0.0892,2022,2026],["Benjamin James",1891,-0.0012,0.0612,2022,2026],["Gordon Sargent",2498,-0.0013,0.0564,2023,2026],["Ivan Cantero Gutierrez",407,-0.0013,0.0875,2024,2026],["Corey Conners",10416,-0.0016,0.0316,2021,2026],["Stewart Cink",5345,-0.0019,0.0421,2021,2024],["Tom Johnson",323,-0.0022,0.0909,2023,2025],["Richard Johnson",777,-0.0025,0.0792,2021,2023],["Noah Goodwin",1697,-0.003,0.0642,2025,2026],["Ugo Coussaud",364,-0.0033,0.0896,2025,2026],["C.T. Pan",5736,-0.004,0.041,2021,2026],["Jimmy Walker",3602,-0.0051,0.0491,2021,2026],["Curtis Thompson",1506,-0.0052,0.0668,2021,2023],["Daniel Brown",1149,-0.0053,0.072,2023,2026],["Talor Gooch",1834,-0.006,0.0626,2021,2022],["Paul Haley II",1916,-0.0064,0.0605,2023,2024],["J.J. Henry",742,-0.0067,0.0802,2021,2023],["Jackson Suber",3958,-0.0069,0.0472,2022,2026],["Austin Cook",5113,-0.0069,0.0429,2021,2026],["Matteo Manassero",1168,-0.0069,0.0717,2025,2026],["Satoshi Kodaira",2847,-0.0073,0.0532,2021,2023],["Brendan Valdes",375,-0.0074,0.0885,2025,2026],["Norman Xiong",1576,-0.0083,0.0654,2021,2025],["Kensei Hirata",2211,-0.0087,0.0594,2024,2026],["Brandon Wu",5438,-0.0089,0.0418,2022,2025],["Wes Roach",466,-0.0095,0.086,2021,2021],["Alex Smalley",10633,-0.0096,0.0311,2021,2026],["Scott Piercy",6057,-0.0097,0.04,2021,2026],["Ben Kohles",6672,-0.0099,0.0383,2022,2026],["Paul Barjon",3312,-0.0102,0.0512,2021,2024],["Nicholas Lindheim",1692,-0.0102,0.064,2023,2026],["Robby Shelton",4913,-0.0109,0.0437,2021,2025],["Preston Stout",540,-0.0119,0.0837,2025,2026],["Alex Fitzpatrick",1259,-0.0119,0.0702,2022,2026],["Jesper Svensson",3802,-0.0119,0.0481,2025,2026],["Sebastian Garcia Rodriguez",343,-0.0122,0.0899,2022,2026],["Mason Howell",326,-0.0126,0.0896,2025,2026],["Marcel Schneider",466,-0.0126,0.0859,2022,2026],["Bronson Burgoon",2372,-0.0128,0.0573,2021,2026],["Bud Cauley",5136,-0.0129,0.0431,2024,2026],["Bill Haas",3958,-0.013,0.0483,2021,2026],["Tyler McCumber",1172,-0.0133,0.0711,2021,2025],["John VanDerLaan",2138,-0.014,0.0599,2023,2026],["Ryo Hisatsune",6625,-0.0143,0.0385,2023,2026],["Mito Pereira",2669,-0.0147,0.0554,2021,2023],["Zac Blair",6418,-0.0161,0.0389,2023,2026],["Michael Gligic",3767,-0.0161,0.0488,2021,2024],["Jared Wolfe",1429,-0.0163,0.0677,2022,2026],["Martin Laird",6938,-0.0167,0.038,2021,2026],["Stefano Mazzoli",392,-0.0168,0.0882,2026,2026],["J.B. Holmes",1642,-0.0171,0.0646,2021,2026],["J.J. Spaun",10967,-0.0178,0.0312,2021,2026],["Trevor Werbylo",1702,-0.0181,0.0637,2022,2023],["Rafa Cabrera Bello",1107,-0.0182,0.0723,2021,2026],["Brandon Hagy",2289,-0.0187,0.0581,2021,2023],["Kevin Roy",6026,-0.0188,0.0405,2023,2026],["Shawn Stefani",516,-0.0191,0.0844,2021,2022],["Kevin Streelman",8835,-0.0199,0.0343,2021,2026],["Jeremy Paul",2602,-0.0199,0.0555,2025,2026],["Blaine Hale, Jr.",1268,-0.0201,0.0694,2024,2025],["Davis Chatfield",1934,-0.0213,0.0618,2026,2026],["Adrian Meronk",380,-0.0226,0.0893,2023,2026],["Chan Kim",5108,-0.0229,0.0425,2022,2026],["Daniel Berger",6238,-0.023,0.0397,2021,2026],["John Augenstein",347,-0.0238,0.0898,2021,2023],["William McGirt",3310,-0.0241,0.0519,2021,2026],["David Ford",2220,-0.0247,0.0583,2023,2026],["Wesley Bryan",3035,-0.0252,0.052,2022,2025],["John Keefer",2607,-0.0261,0.0556,2024,2026],["Aldrich Potgieter",3082,-0.0262,0.0523,2023,2026],["MJ Daffue",3000,-0.0266,0.0529,2021,2025],["Marcus Kinhult",515,-0.0266,0.0851,2023,2026],["Andrew Novak",9678,-0.0272,0.0329,2022,2026],["Carlos Ortiz",1900,-0.0286,0.0621,2021,2022],["Bo Van Pelt",1770,-0.0289,0.0636,2021,2023],["Vaughn Taylor",1738,-0.0291,0.0636,2021,2023],["Tim Widing",1100,-0.0294,0.072,2023,2025],["Kurt Kitayama",7854,-0.0294,0.0357,2022,2026],["Patton Kizzire",10438,-0.0296,0.0317,2021,2026],["Grayson Murray",2198,-0.0297,0.0591,2021,2024],["Marco Penge",1866,-0.0299,0.0626,2024,2026],["Ryan Armour",3665,-0.0303,0.0498,2021,2025],["Tony Finau",10097,-0.0303,0.0325,2021,2026],["Joel Girrbach",419,-0.0308,0.0871,2024,2026],["Aaron Rai",9416,-0.0315,0.0334,2021,2026],["Matthew NeSmith",7520,-0.0322,0.0367,2021,2025],["Johannes Veerman",584,-0.0322,0.0836,2023,2026],["Joshua Creel",1159,-0.0325,0.0711,2022,2024],["Eugenio Chacarra",354,-0.0341,0.0898,2022,2026],["Rafael Campos",5469,-0.0347,0.0419,2021,2026],["Chris Stroud",1733,-0.0349,0.0639,2022,2023],["David Lipsky",9795,-0.0349,0.0324,2021,2026],["Joe Highsmith",5668,-0.0358,0.0409,2024,2026],["Chris Baker",589,-0.036,0.0829,2021,2021],["Harrison Endycott",3190,-0.0361,0.0514,2023,2025],["Robert Garrigus",986,-0.0366,0.0744,2021,2025],["Ryan Moore",5383,-0.0367,0.0423,2021,2025],["Cameron Percy",2921,-0.0379,0.0539,2021,2023],["Austin Smotherman",7316,-0.0404,0.0368,2022,2026],["Michael Block",397,-0.0406,0.0885,2022,2026],["Preston Summerhays",458,-0.0412,0.0855,2021,2025],["Charles Howell III",1726,-0.0413,0.0649,2021,2022],["Antoine Rozner",1739,-0.0413,0.0638,2025,2026],["Miles Russell",437,-0.0419,0.0868,2024,2026],["Morgan Hoffmann",458,-0.0426,0.0868,2022,2024],["Hayden Buckley",6829,-0.0426,0.0378,2022,2025],["Adam Svensson",11303,-0.0427,0.0305,2022,2026],["Sangmoon Bae",939,-0.0433,0.0746,2021,2026],["Jesse Mueller",474,-0.0434,0.0863,2022,2025],["Bryson Nimmer",368,-0.0442,0.0875,2021,2023],["Will Chandler",1626,-0.0459,0.0653,2025,2025],["James Hahn",5883,-0.0461,0.0411,2021,2026],["Peter Uihlein",915,-0.0466,0.076,2021,2022],["Chase Johnson",338,-0.0468,0.0895,2023,2024],["Dawie van der Walt",1434,-0.0468,0.0674,2022,2024],["Trey Mullinax",5669,-0.047,0.0414,2022,2026],["Kramer Hickok",4766,-0.0472,0.0446,2021,2023],["Kyle Westmoreland",1930,-0.0475,0.0611,2022,2025],["Steven Fisk",4274,-0.0476,0.0466,2024,2026],["Chris Kirk",9866,-0.0489,0.0323,2021,2026],["Tommy Gainey",1756,-0.0489,0.0634,2021,2025],["Davis Thompson",9437,-0.049,0.0331,2021,2026],["Chandler Blanchet",2355,-0.0504,0.0574,2024,2026],["Davis Love III",511,-0.0505,0.0851,2022,2025],["Matthias Schwab",4000,-0.0521,0.0477,2022,2025],["Zecheng Dou",4755,-0.0522,0.0445,2023,2026],["Chase Seiffert",1588,-0.0522,0.0659,2021,2022],["Thomas Rosenmueller",2077,-0.0527,0.0594,2025,2026],["Gunner Wiebe",322,-0.0535,0.0905,2022,2025],["Doug Ghim",10948,-0.054,0.0312,2021,2026],["Robert Streb",5244,-0.0543,0.0429,2021,2026],["Chris Naegel",320,-0.0564,0.0912,2022,2024],["Kevin Yu",7921,-0.0565,0.036,2022,2026],["Camilo Villegas",6672,-0.0569,0.0386,2021,2026],["Tyler Duncan",7706,-0.057,0.0366,2021,2026],["Greyson Sigg",8490,-0.0579,0.035,2021,2026],["Ryan Brehm",5764,-0.0581,0.0411,2021,2026],["Taylor Dickson",1606,-0.059,0.0646,2024,2025],["Seth Reeves",1408,-0.0593,0.068,2022,2022],["Ryan Blaum",536,-0.0595,0.0841,2021,2025],["Francesco Molinari",3701,-0.0596,0.0493,2021,2026],["Chez Reavie",7712,-0.0598,0.0362,2021,2026],["Matt Every",634,-0.0605,0.0821,2021,2023],["Lee Westwood",884,-0.0607,0.0763,2021,2022],["Santiago De la Fuente",417,-0.0611,0.0873,2022,2026],["Ben Martin",6916,-0.0612,0.0381,2021,2026],["Bo Hoag",1856,-0.0616,0.0636,2021,2025],["Arjun Atwal",651,-0.0625,0.0811,2021,2023],["Parker Coody",1626,-0.0631,0.0648,2023,2024],["Byeong Hun An",6780,-0.0633,0.0382,2021,2025],["Trevor Cone",3171,-0.0638,0.0521,2023,2025],["Si Woo Kim",11353,-0.0644,0.0303,2021,2026],["Jhonattan Vegas",7462,-0.0652,0.0372,2021,2026],["Tim Wilkinson",313,-0.0656,0.0907,2024,2024],["Fabián Gómez",1640,-0.0666,0.065,2021,2026],["Jeffrey Kang",2076,-0.0666,0.0591,2022,2026],["Will Zalatoris",4994,-0.0677,0.0437,2021,2026],["Max McGreevy",7991,-0.0679,0.0355,2022,2026],["Will Gordon",6581,-0.0681,0.0391,2021,2026],["Padraig Harrington",1335,-0.069,0.0693,2021,2026],["Jeff Overton",329,-0.0694,0.0904,2022,2026],["James Piot",342,-0.0729,0.0904,2022,2025],["Callum Tarren",5383,-0.0736,0.0421,2022,2025],["David Ravetto",352,-0.0744,0.0904,2023,2026],["Cole Hammer",1200,-0.0745,0.0699,2021,2026],["John Pak",2292,-0.0748,0.0582,2021,2025],["Isaiah Salinda",2821,-0.0755,0.0535,2023,2026],["Matt Jones",2087,-0.077,0.0607,2021,2022],["Nelson Ledesma",531,-0.0791,0.0845,2021,2025],["Charl Schwartzel",1268,-0.0794,0.0696,2021,2022],["Kevin Velo",1303,-0.0809,0.0689,2025,2025],["Matt Atkins",335,-0.0823,0.0908,2023,2026],["Carl Yuan",3648,-0.0831,0.0488,2022,2025],["Dean Burmester",648,-0.0842,0.0817,2022,2023],["Branden Grace",1474,-0.0861,0.0673,2021,2022],["K.J. Choi",517,-0.0871,0.085,2021,2023],["Marcus Byrd",503,-0.0873,0.085,2023,2026],["Nick Watney",4820,-0.0877,0.0447,2021,2025],["Derek Lamely",537,-0.0889,0.0837,2022,2023],["Scott Harrington",2224,-0.0903,0.0595,2021,2023],["Geoff Ogilvy",679,-0.0914,0.0807,2022,2023],["Kevin Dougherty",1588,-0.0921,0.0662,2024,2024],["Stephen Stallings Jr.",699,-0.0921,0.0808,2021,2025],["Jim Herman",3790,-0.0927,0.0489,2021,2025],["John Parry",2475,-0.0927,0.0571,2023,2026],["Henrik Norlander",8287,-0.0948,0.0355,2021,2026],["Derek Ernst",867,-0.0949,0.0772,2021,2023],["Ted Potter, Jr.",1197,-0.0956,0.0705,2021,2023],["Joel Dahmen",10356,-0.1038,0.0318,2021,2026],["Charley Hoffman",6952,-0.104,0.0379,2021,2026],["Marcelo Rozo",1699,-0.1058,0.0642,2026,2026],["Tom Whitney",1563,-0.1065,0.0659,2024,2024],["Brett Drewitt",1400,-0.1081,0.0687,2022,2025],["Russell Knox",5615,-0.1089,0.0422,2021,2024],["Michael Gellerman",605,-0.113,0.0825,2021,2021],["Yuto Katsuragawa",533,-0.116,0.0849,2023,2026],["Lucas Glover",11102,-0.116,0.0308,2021,2026],["Ryan Palmer",6108,-0.1195,0.0402,2021,2026],["Josh Teater",2125,-0.1195,0.0599,2021,2025],["Brendan Steele",2558,-0.1199,0.0563,2021,2023],["Scott Gutschewski",2427,-0.1208,0.0573,2021,2025],["Rico Hoey",6774,-0.1263,0.0385,2024,2026],["Henrik Stenson",669,-0.1271,0.0822,2021,2022],["Cody Gribble",2164,-0.13,0.0603,2022,2025],["Thriston Lawrence",1509,-0.1333,0.0677,2023,2026],["Philip Knowles",1718,-0.1348,0.0632,2023,2025],["Brian Davis",417,-0.1386,0.0887,2022,2024],["Jason Dufner",4225,-0.1442,0.0467,2021,2026],["Vincent Norrman",3765,-0.1491,0.0494,2023,2025],["Luke List",8739,-0.1498,0.0349,2021,2026],["Joseph Bramlett",7612,-0.1512,0.0367,2021,2025],["George McNeill",756,-0.1559,0.0798,2021,2025],["Alejandro Tosti",5076,-0.1615,0.0437,2023,2026],["Augusto Núñez",1694,-0.1633,0.0654,2023,2026],["Omar Uresti",478,-0.181,0.0859,2021,2023],["John Merrick",369,-0.1828,0.0905,2021,2022],["Brent Grant",1661,-0.1869,0.0645,2022,2023],["Brandon Matthews",1595,-0.1993,0.0658,2022,2025],["Vince Covello",737,-0.2058,0.0798,2025,2026],["D.J. Trahan",1178,-0.2113,0.0714,2021,2024],["Kevin Stadler",1064,-0.3212,0.0738,2021,2024],["Kyle Stanley",2530,-0.3315,0.0575,2021,2026]]</script>
 <script>
 (function () {
   var P = JSON.parse(document.getElementById('playerdata').textContent);
   var svg = document.getElementById('players');
   var W = 700, H = 340, L = 64, R = 20, T = 30, B = 62;
-  var lo = -0.32, hi = 0.32;                      // log-odds axis, symmetric about zero
+  var lo = -0.48, hi = 0.48;                      // log-odds axis, symmetric about zero
   var x = function (i) { return L + (i / (P.length - 1)) * (W - L - R); };
   var y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
   var ns = 'http://www.w3.org/2000/svg';
@@ -763,7 +816,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (text !== undefined) e.textContent = text;
     svg.appendChild(e); return e;
   };
-  [-0.3, -0.15, 0, 0.15, 0.3].forEach(function (v) {
+  [-0.4, -0.2, 0, 0.2, 0.4].forEach(function (v) {
     add('line', { x1: L, y1: y(v), x2: W - R, y2: y(v),
       stroke: v === 0 ? 'var(--ink-3)' : 'var(--rule-soft)', 'stroke-width': 1 });
     add('text', { x: L - 10, y: y(v) + 4, fill: 'var(--ink-3)', 'text-anchor': 'end',
@@ -774,10 +827,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   P.forEach(function (p, i) {
     var e = p[2], s = p[3] * 1.96;
     add('line', { x1: x(i), y1: y(e - s), x2: x(i), y2: y(e + s),
-      stroke: 'var(--ink-3)', 'stroke-width': 1.2, opacity: 0.5 });
+      stroke: 'var(--ink-3)', 'stroke-width': 0.8, opacity: 0.45 });
   });
   P.forEach(function (p, i) {
-    add('circle', { cx: x(i), cy: y(p[2]), r: 2.2, fill: 'var(--accent)' });
+    add('circle', { cx: x(i), cy: y(p[2]), r: 1.7, fill: 'var(--accent)' });
   });
   add('text', { x: L, y: H - 34, fill: 'var(--ink-2)',
     'font-family': 'Barlow, sans-serif', 'font-size': 12 },
@@ -793,6 +846,54 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       fill: 'var(--ink)', 'text-anchor': anchor,
       'font-family': 'Barlow, sans-serif', 'font-size': 12.5 }, P[i][0]);
   });
+})();
+</script>
+<script>
+(function () {
+  var P = JSON.parse(document.getElementById('playerdata').textContent);
+  // [rank, name, first season, putts, estimate, low, odds, make rate on a field 50% putt]
+  var R = P.map(function (p, i) {
+    var lo = p[2] - 1.96 * p[3], hi = p[2] + 1.96 * p[3];
+    return { v: [i + 1, p[0], p[4], p[1], p[2], lo, Math.exp(p[2]), 100 / (1 + Math.exp(-p[2]))],
+             hi: hi, last: p[5], key: p[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() };
+  });
+  var body = document.querySelector('#ptab tbody'), find = document.getElementById('pfind');
+  var count = document.getElementById('pcount'), ths = document.querySelectorAll('#ptab th');
+  var sortK = 0, dir = 1;
+  var sg = function (v) { return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(2); };
+  var yr = function (y) { return String(y).slice(2); };
+  function draw() {
+    var q = find.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    var rows = R.filter(function (r) { return !q || r.key.indexOf(q) >= 0; });
+    rows.sort(function (a, b) {
+      var x = a.v[sortK], y = b.v[sortK];
+      return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir;
+    });
+    body.innerHTML = rows.map(function (r) {
+      var v = r.v, cls = v[5] > 0 ? 'n up' : r.hi < 0 ? 'n down' : 'n';
+      var seasons = v[2] === r.last ? String(v[2]) : v[2] + '\u2013' + yr(r.last);
+      var nm = v[1].replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      return '<tr><td class="n">' + v[0] + '</td><td class="nm">' + nm + '</td><td class="n">' +
+        seasons + '</td><td class="n">' + v[3].toLocaleString('en-US') + '</td><td class="' + cls + '">' +
+        sg(v[4]) + '</td><td class="n">' + sg(v[5]) + ' \u2013 ' + sg(r.hi) + '</td><td class="n">' + v[7].toFixed(1) + '%</td></tr>';
+    }).join('');
+    count.textContent = rows.length === R.length ? R.length + ' players'
+                                                 : rows.length + ' of ' + R.length + ' players';
+    ths.forEach(function (th) {
+      if (+th.dataset.k === sortK) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+    });
+  }
+  ths.forEach(function (th) {
+    th.addEventListener('click', function () {
+      var k = +th.dataset.k;
+      if (k === sortK) dir = -dir;
+      else { sortK = k; dir = (k === 1 || k === 0) ? 1 : -1; }   // numbers: biggest first
+      draw();
+    });
+  });
+  find.addEventListener('input', draw);
+  draw();
 })();
 </script>
 

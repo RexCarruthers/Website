@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How the Short-Game Model Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Dark only, to match the putting model page and the green readers. */
+:root {
+  color-scheme: dark;
+  --paper:  #101513;
+  --plate:  #171E1B;
+  --sunk:   #0B100E;
+  --rule:   #2C3733;
+  --rule-soft: #212A27;
+  --ink:    #E2E8E4;
+  --ink-2:  #9BA8A2;
+  --ink-3:  #6E7B75;
+  --line:   #6E9DF5;
+  --firm:   #D9962F;
+  --soft:   #5DBE8E;
+  --pin:    #E06B5A;
+  --sand:   #E3CE8B;
+  --accent: #78AF9C;
+  --step: 68px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Barlow", system-ui, -apple-system, sans-serif;
+  font-size: 16px; line-height: 1.62; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: calc(68ch + var(--step) + 26px + 56px); margin: 0 auto; padding: 0 28px 96px; }
+.col { max-width: 68ch; }
+.lbl {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-3); margin: 0;
+}
+header.top { padding: 62px 0 26px; border-bottom: 1px solid var(--rule); }
+h1 {
+  font-family: "Barlow Condensed", "Barlow", sans-serif;
+  font-size: clamp(38px, 6vw, 66px); line-height: .98; font-weight: 700;
+  letter-spacing: -.005em; margin: 16px 0 18px; max-width: 16ch; text-wrap: balance;
+}
+.lede { font-size: 19px; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: 62ch; }
+.lede b { color: var(--ink); font-weight: 600; }
+.facts { display: flex; flex-wrap: wrap; gap: 0 40px; margin: 26px 0 0;
+  font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--ink-2); }
+.facts b { color: var(--ink); font-weight: 500; }
+
+section.step {
+  display: grid; grid-template-columns: var(--step) 1fr; gap: 0 26px;
+  padding: 46px 0 0; border-top: 1px solid var(--rule-soft); margin-top: 46px;
+}
+section.step:first-of-type { border-top: 0; margin-top: 0; }
+section.step > * { min-width: 0; }
+.stepno { font-family: "Barlow Condensed", sans-serif; font-size: 42px; font-weight: 600;
+  line-height: 1; color: var(--accent); letter-spacing: -.01em; }
+.stepno small { display: block; font-family: "IBM Plex Mono", monospace; font-size: 9.5px;
+  letter-spacing: .14em; color: var(--ink-3); margin-top: 6px; font-weight: 400; }
+.stepno.aside { border-top: 2px solid var(--rule); padding-top: 10px; }
+.stepno.aside small { margin-top: 0; }
+h2 { font-family: "Barlow Condensed", sans-serif; font-size: clamp(25px, 3.2vw, 33px);
+  font-weight: 600; line-height: 1.1; margin: 0 0 14px; text-wrap: balance; }
+h3 { font-size: 14px; font-weight: 600; margin: 30px 0 8px; }
+p { margin: 0 0 15px; }
+p:last-child { margin-bottom: 0; }
+strong { font-weight: 600; }
+.eg { border-left: 2px solid var(--accent); padding: 2px 0 2px 20px; margin: 22px 0; max-width: 62ch; }
+.eg .lbl { color: var(--accent); margin-bottom: 7px; }
+.eg p { font-size: 15px; color: var(--ink-2); }
+.eg b { color: var(--ink); font-weight: 600; }
+.rows { margin: 18px 0 0; max-width: 62ch; }
+.row { display: flex; justify-content: space-between; gap: 18px; padding: 7px 0;
+  border-bottom: 1px solid var(--rule-soft); font-size: 14.5px; }
+.row:first-child { border-top: 1px solid var(--rule-soft); }
+.row span:first-child { color: var(--ink-2); }
+.row span:last-child { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums;
+  font-size: 13px; text-align: right; }
+.scroller { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 18ch; }
+th { color: var(--ink-3); font-weight: 500; font-size: 10.5px; letter-spacing: .07em;
+  text-transform: uppercase; border-bottom-color: var(--rule); }
+td.n { font-family: "IBM Plex Mono", monospace; }
+td small.def { display: block; color: var(--ink-3); font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
+td.up, span.up { color: var(--accent); }
+td.down, span.down { color: var(--pin); }
+tr.sel td { background: var(--plate); }
+.pfind { font: inherit; font-size: 14px; color: var(--ink); background: var(--sunk);
+  border: 1px solid var(--rule); border-radius: 2px; padding: 7px 10px; width: 100%; max-width: 280px; margin-top: 6px; }
+.pfind::placeholder { color: var(--ink-3); }
+.pfind:focus { outline: 1px solid var(--accent); outline-offset: 0; }
+.ptable { max-height: 520px; overflow: auto; margin-top: 10px; border-bottom: 1px solid var(--rule-soft); }
+.ptable table { margin-top: 0; }
+.ptable th, .ptable td { padding-right: 11px; }
+.ptable thead th { position: sticky; top: 0; background: var(--paper); z-index: 1; cursor: pointer; user-select: none; }
+.ptable thead th[aria-sort] { color: var(--ink-2); }
+.ptable th:first-child, .ptable td:first-child { min-width: 0; text-align: right; color: var(--ink-3); }
+.ptable td.nm { text-align: left; white-space: nowrap; font-family: inherit; }
+.ptable th.nm { text-align: left; }
+.pcount { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-3); margin: 8px 0 0; }
+figure { margin: 26px 0 0; }
+figcaption { font-size: 14px; color: var(--ink-2); margin-top: 12px; max-width: 64ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.plot { width: 100%; height: auto; display: block; overflow: visible; }
+.plot text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: var(--ink-3); }
+.plot text.t { font-family: "Barlow", sans-serif; font-size: 12.5px; fill: var(--ink-2); }
+.plot text.k { font-family: "Barlow", sans-serif; font-size: 12.5px; fill: var(--ink); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12.5px; color: var(--ink-2); margin: 0 0 10px; align-items: center; }
+.key i { width: 20px; height: 2.5px; border-radius: 2px; display: inline-block; margin-right: 7px; vertical-align: middle; }
+.key i.dot { width: 9px; height: 9px; border-radius: 50%; }
+.ramp { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; max-width: 62ch; }
+.ramp .bar { flex: 1; height: 11px; border-radius: 2px;
+  background: linear-gradient(90deg, #3E3789, #3559A6, #2E86B4, #27A794, #54B96E, #98C654, #E6C452, #E48B3E, #D04E34); }
+.ramp .lbl { margin: 0; white-space: nowrap; }
+.caveat { background: var(--plate); border: 1px solid var(--rule-soft); padding: 20px 22px; margin: 22px 0 0; max-width: 66ch; }
+.caveat p { font-size: 14.5px; color: var(--ink-2); }
+.caveat b { color: var(--ink); font-weight: 600; }
+.cta { margin: 56px 0 0; padding: 30px 0 0; border-top: 1px solid var(--rule); }
+a.go { display: inline-flex; align-items: center; gap: 12px; text-decoration: none;
+  font-family: "Barlow Condensed", sans-serif; font-size: 26px; font-weight: 600;
+  color: var(--ink); border-bottom: 2px solid var(--accent); padding-bottom: 3px; }
+a.go:hover { color: var(--accent); }
+a.go span { font-family: "IBM Plex Mono", monospace; font-size: 15px; color: var(--accent); }
+.cta p { color: var(--ink-2); font-size: 14.5px; margin: 14px 0 0; max-width: 58ch; }
+footer { margin-top: 58px; padding-top: 20px; border-top: 1px solid var(--rule);
+  font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-3); line-height: 1.85; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ── the 3D example ── */
+.viewer { position: relative; margin: 22px 0 0; background: var(--sunk); border: 1px solid var(--rule-soft); }
+#view { display: block; width: 100%; height: clamp(320px, 52vw, 470px); outline: none; }
+.vmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--ink-3); font-family: "IBM Plex Mono", monospace; font-size: 12px; pointer-events: none; text-align: center; padding: 20px; }
+.vbar { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.vbar button, .chips button {
+  pointer-events: auto; font: inherit; font-size: 12.5px; color: var(--ink-2);
+  background: rgba(11,16,14,.82); border: 1px solid var(--rule); border-radius: 2px; padding: 4px 10px; cursor: pointer;
+}
+.vbar button[aria-pressed="true"], .chips button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
+.vbar .sp { flex: 1; }
+.tag { position: absolute; transform: translate(-50%, -130%); pointer-events: none; white-space: nowrap;
+  font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink);
+  background: rgba(11,16,14,.85); border: 1px solid var(--rule); padding: 1px 6px; border-radius: 2px; }
+.tag b { font-weight: 500; color: var(--accent); }
+.tag.fin b { color: var(--sand); }
+.vhint { position: absolute; right: 10px; bottom: 8px; font-family: "IBM Plex Mono", monospace; font-size: 10.5px; color: var(--ink-3); pointer-events: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.chips button { background: var(--sunk); font-size: 13px; }
+.chips button span { font-family: "IBM Plex Mono", monospace; font-size: 12px; margin-left: 6px; }
+.sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 14px 0 0; border-top: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); }
+.sum div { padding: 10px 12px 10px 0; }
+.sum div + div { padding-left: 14px; border-left: 1px solid var(--rule-soft); }
+.sum .lbl { font-size: 9.5px; }
+.sum b { display: block; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 20px; color: var(--ink); margin-top: 2px; }
+.sum small { display: block; color: var(--ink-3); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+.sum b.up { color: var(--accent); } .sum b.down { color: var(--pin); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 22px; margin-top: 18px; }
+.grid3 figure { margin: 0; }
+.grid3 figcaption { font-size: 13px; margin-top: 4px; }
+.plan { max-width: 560px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (max-width: 860px) { .grid3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 720px) {
+  :root { --step: 44px; }
+  section.step { gap: 0 16px; }
+  .stepno { font-size: 30px; }
+  .sum { grid-template-columns: repeat(2, 1fr); }
+  .sum div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .sum div:nth-child(n+3) { border-top: 1px solid var(--rule-soft); }
+}
+@media (max-width: 560px) {
+  body { font-size: 16.5px; }
+  .wrap { padding: 0 16px 64px; }
+  header.top { padding: 36px 0 22px; }
+  .lbl { font-size: 11.5px; }
+  .lede { font-size: 18px; }
+  .facts { font-size: 13.5px; gap: 4px 24px; }
+  section.step { grid-template-columns: 1fr; padding-top: 34px; margin-top: 34px; }
+  .stepno { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .stepno small { display: inline; margin-top: 0; font-size: 11px; }
+  .stepno.aside { border-top: 0; padding-top: 0; }
+  .eg { padding-left: 14px; }
+  .eg p, .caveat p, .row { font-size: 15.5px; }
+  figcaption { font-size: 15px; }
+  .key { font-size: 14px; }
+  table { font-size: 14.5px; }
+  th { font-size: 11.5px; }
+  th:first-child, td:first-child { min-width: 14ch; }
+  .scroller .plot { min-width: 600px; }
+  .grid3 { gap: 14px 14px; }
+  .caveat { padding: 16px; }
+  a.go { font-size: 24px; }
+  footer { font-size: 12.5px; }
+  .vbar button { font-size: 12px; padding: 3px 8px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="lbl">Short-game model &middot; PGA Tour 2021&ndash;26</p>
+  <h1>How the Short-Game Model Works</h1>
+  <p class="lede">For any ball within 50 metres of a green, the model gives the <b>number of strokes a
+    tour player takes on average to hole out from there</b>. That is worked out before and after a shot, and the
+    difference shows how good the shot was. Seven steps, from one example
+    shot to player ratings.</p>
+  <p class="facts">
+    <span><b>571,287</b> shots</span>
+    <span><b>195</b> tournaments</span>
+    <span><b>67</b> courses</span>
+    <span><b>313</b> rated players</span>
+  </p>
+</header>
+
+<!-- 1 -->
+<section class="step">
+  <div class="stepno">1<small>EXAMPLE</small></div>
+  <div>
+    <h2>Seven bunker shots on one green</h2>
+    <div class="col">
+      <p>The 7th at Pebble Beach is a short par 3 with a small green surrounded by sand. In the final round
+        of 2026 the hole was cut about 5 metres from the edge, and seven players hit their second shot from a
+        greenside bunker. Three of them, Brian Harman, Rico Hoey and Garrick Higgo, played from within a
+        metre of each other.</p>
+      <p>The view below uses the course survey and aerial photo. The colours on the green show the putting
+        model's <strong>expected putts</strong> to this hole location from every point on the green. Pick a player to see where their shot started and finished.</p>
+    </div>
+    <div class="viewer" id="viewer">
+      <canvas id="view" tabindex="0" aria-label="3D view of the 7th green at Pebble Beach, with the bunker shots and the expected-putts map"></canvas>
+      <div class="vbar">
+        <button type="button" data-view="behind" aria-pressed="true">Behind the ball</button>
+        <button type="button" data-view="above" aria-pressed="false">Above</button>
+        <button type="button" data-view="side" aria-pressed="false">Side</button>
+        <span class="sp"></span>
+        <button type="button" id="heatbtn" aria-pressed="true">Expected putts</button>
+      </div>
+      <div id="tags"></div>
+      <div class="vmsg" id="vmsg">Loading the 3D hole&hellip;</div>
+      <div class="vhint">drag to turn &middot; click, then scroll to zoom</div>
+    </div>
+    <div class="ramp"><span class="lbl">1.0</span><span class="bar"></span><span class="lbl">2.2 expected putts</span></div>
+    <div class="chips" id="chips" role="group" aria-label="Choose a shot"></div>
+    <div class="sum" id="sum"></div>
+    <p class="col" style="margin-top:14px;font-size:14px;color:var(--ink-2)">Lines join where each shot started and where it
+      finished. The ball's flight was not tracked, so the arcs are drawn for illustration only.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+  <div class="stepno">2<small>TARGET</small></div>
+  <div>
+    <h2>What the model predicts</h2>
+    <div class="col">
+      <p>Every shot from off the green and within 50 metres of its edge is included. The green's edge comes from the
+        course survey, and the lie is the one the tour's scorer recorded. The model predicts the strokes needed to hole out,
+        counting the shot itself. It does not learn from the actual number of strokes,
+        though, but from a less noisy version of it:</p>
+      <div class="rows">
+        <div class="row"><span>Ball holed</span><span>1</span></div>
+        <div class="row"><span>Ball finished on the green</span><span>1 + expected putts from where it stopped</span></div>
+        <div class="row"><span>Ball finished off the green</span><span>strokes actually taken</span></div>
+      </div>
+      <p style="margin-top:15px">Once the ball is on the green, whether the next putt drops says little about
+        the chip. Two balls left 1.2 metres from the hole are equally good chips, whether or not the putt goes in. Using
+        the putting model's expected putts takes that luck out. The result has the same average as the
+        actual strokes and about half the variance.</p>
+      <div class="eg">
+        <p class="lbl">Check</p>
+        <p>The putting model is accurate on the first putt after a chip: on average, players took
+          <b>0.0001 putts</b> fewer than it expected, and every distance band is within 0.01.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+  <div class="stepno">3<small>LIE</small></div>
+  <div>
+    <h2>Lie and distance set the baseline</h2>
+    <div class="col">
+      <p>The lie is the scorer's label. The fringe and the collar count as fairway, and "Other" covers
+        natural areas, pine straw, desert and similar ground. Each lie has its own smooth curve in distance
+        to the hole.</p>
+      <figure>
+        <p class="key" id="liekey"></p>
+        <div class="scroller"><svg class="plot" id="liecurves" viewBox="0 0 700 330" role="img"
+          aria-label="Expected strokes by distance to the hole for each lie. Fairway is lowest, then intermediate, rough and other. Bunker starts above rough and crosses below it at about 15 metres."></svg></div>
+        <figcaption>Expected strokes at the typical geometry of each lie and distance. A bunker costs
+          more than rough up to about <b>15 metres</b> from the hole and less beyond. The dot is Harman's
+          shot.</figcaption>
+      </figure>
+      <div class="scroller"><table id="lietab"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+  <div class="stepno">4<small>GROUND</small></div>
+  <div>
+    <h2>The ground around the ball and the hole</h2>
+    <div class="col">
+      <p>Two shots with the same lie and distance can be very different. The course survey gives the shape of
+        the ground under the ball, the bank in front of it and the green beyond. The model measures each of these along the straight line from the
+        ball to the hole.</p>
+      <figure>
+        <div class="scroller"><svg class="plot" viewBox="0 0 700 270" role="img" id="schematic"
+          aria-label="Side view of a bunker shot: the ball sits on a slope in the bunker, the bank rises to the green's edge, the green runs on to the hole and slopes at the hole.">
+          <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L8,4 L0,8 z" fill="var(--ink-2)"/></marker></defs>
+          <path d="M20,206 L70,206 C 95,206 105,228 130,228 L175,228 C 190,228 200,218 210,205 L240,150 C 246,140 252,138 262,138
+                   L420,134 C 470,133 520,128 560,121 L680,104 L680,262 L20,262 Z" fill="var(--plate)"/>
+          <path d="M130,228 L175,228 C 190,228 200,218 210,205 L240,150 L232,150 C 210,190 196,214 160,222 C 145,226 138,228 130,228 Z" fill="var(--sand)" opacity=".28"/>
+          <path d="M20,206 L70,206 C 95,206 105,228 130,228 L175,228 C 190,228 200,218 210,205 L240,150 C 246,140 252,138 262,138" fill="none" stroke="var(--ink-3)" stroke-width="2"/>
+          <path d="M262,138 L420,134 C 470,133 520,128 560,121 L680,104" fill="none" stroke="var(--soft)" stroke-width="3"/>
+          <circle cx="190" cy="219" r="5" fill="var(--ink)"/>
+          <rect x="558" y="110" width="2" height="11" fill="var(--sunk)"/>
+          <line x1="559" y1="121" x2="559" y2="58" stroke="var(--ink)" stroke-width="1.6"/>
+          <path d="M559,58 L583,64 L559,70 Z" fill="var(--pin)"/>
+          <!-- stance -->
+          <line x1="172" y1="231" x2="207" y2="207" stroke="var(--firm)" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="128" y="252" class="k">stance slope</text>
+          <!-- bank rise -->
+          <line x1="262" y1="219" x2="262" y2="142" stroke="var(--ink-2)" marker-start="url(#ah)" marker-end="url(#ah)"/>
+          <line x1="196" y1="219" x2="268" y2="219" stroke="var(--rule)" stroke-dasharray="3 3"/>
+          <text x="270" y="190" class="k">bank rise</text>
+          <!-- edge -->
+          <text x="236" y="124" class="t">green's edge</text>
+          <line x1="262" y1="128" x2="262" y2="136" stroke="var(--ink-2)"/>
+          <!-- distance to edge -->
+          <line x1="190" y1="92" x2="262" y2="92" stroke="var(--ink-2)" marker-start="url(#ah)" marker-end="url(#ah)"/>
+          <text x="152" y="84" class="k">distance to the edge</text>
+          <!-- green between edge and hole -->
+          <line x1="262" y1="92" x2="559" y2="92" stroke="var(--soft)" marker-start="url(#ah)" marker-end="url(#ah)"/>
+          <text x="330" y="84" class="k">green between the edge and the hole</text>
+          <!-- distance to pin -->
+          <line x1="190" y1="34" x2="559" y2="34" stroke="var(--ink-2)" marker-start="url(#ah)" marker-end="url(#ah)"/>
+          <text x="300" y="26" class="k">distance to the hole</text>
+          <!-- green rise -->
+          <line x1="268" y1="138" x2="560" y2="138" stroke="var(--rule)" stroke-dasharray="3 3"/>
+          <line x1="540" y1="137" x2="540" y2="125" stroke="var(--ink-2)" marker-start="url(#ah)" marker-end="url(#ah)"/>
+          <text x="420" y="160" class="k">green rise to the hole</text>
+          <!-- slope at hole -->
+          <line x1="575" y1="118" x2="640" y2="109" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="590" y="140" class="k">slope at the hole</text>
+        </svg></div>
+        <figcaption>The inputs, in side view. Distance to the hole and the lie come first. The rest describe the ground.</figcaption>
+      </figure>
+
+      <div class="scroller"><table>
+        <thead><tr><th>Input</th><th>Size of effect</th><th>Lost if dropped</th></tr></thead>
+        <tbody>
+          <tr><td>Slope at the hole<small class="def">percent fall of the green at the hole, along the line; + runs away from the player</small></td><td class="n">&minus;0.09 to +0.14</td><td class="n">0.76%</td></tr>
+          <tr><td>Green between the edge and the hole<small class="def">metres of green the ball has to land and stop on</small></td><td class="n">up to +0.32</td><td class="n">0.69%</td></tr>
+          <tr><td>Bank rise and green rise<small class="def">height from the ball up to the edge, and from the edge to the hole</small></td><td class="n">up to +0.17 / +0.12</td><td class="n">0.41%</td></tr>
+          <tr><td>Stance<small class="def">slope of the ground under the ball, along and across the line</small></td><td class="n">up to +0.15</td><td class="n">0.30%</td></tr>
+          <tr><td>Distance to the edge<small class="def">metres from the ball to the green, for each lie</small></td><td class="n">under 0.04</td><td class="n">0.03%</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px;font-size:14px;color:var(--ink-2)">Effects in strokes, over the range of shots actually played. "Lost if
+        dropped" is how much worse the model predicts courses it has not seen when that input is removed, as a share of the error left by lie and distance.</p>
+
+      <figure>
+        <div class="grid3" id="effects"></div>
+        <figcaption>What each input is worth, compared with a level fairway shot 15 metres from the hole, 5 metres off the
+          green, with 10 metres of green to work with. Being short-sided costs the most: with 3 metres of green
+          instead of 10, the shot costs about <b>0.3 strokes</b> more. In the stance panel, the dashed line is a bunker.</figcaption>
+      </figure>
+
+      <h3>The example</h3>
+      <p>Harman's ball was 9.2 metres from the hole and 3.7 metres from the edge. It sat 0.9 metres below the edge, with 5.4 metres of green
+        to land on and the ground rising 20% towards the hole. The chart starts from an average bunker shot of the same length and adds his inputs one at a time.</p>
+      <figure>
+        <div class="scroller"><svg class="plot" id="waterfall" viewBox="0 0 700 250" role="img"
+          aria-label="Expected strokes for Harman's shot, built up from an average bunker shot of the same length, one input at a time."></svg></div>
+        <figcaption>More green to land on than usual (&minus;0.07) is the biggest single effect. The final value is
+          <b>2.38 strokes</b>, close to average for a bunker shot of this length.</figcaption>
+      </figure>
+      <div class="eg">
+        <p class="lbl">Fit</p>
+        <p>Tested on courses held out of the fit, lie and distance alone explain <b>17.8%</b> of the variation
+          in strokes, and the full model <b>20.5%</b>. The ground cuts the remaining error by 3.2%, by a similar amount in every
+          season. The rest is mostly how the ball sits in the grass and how well the shot is struck, which no input describes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+  <div class="stepno">5<small>VALUE</small></div>
+  <div>
+    <h2>How good was the shot</h2>
+    <div class="col">
+      <p>A shot's value is what it gained or lost against the average tour player. Start from the
+        expected strokes before the shot. Take away the shot itself, and take away the expected
+        strokes from where the ball finished:</p>
+      <div class="rows">
+        <div class="row"><span>Shot value</span><span>expected before &minus; 1 &minus; expected after</span></div>
+        <div class="row"><span>Expected after, on the green</span><span>expected putts from the putting model</span></div>
+        <div class="row"><span>Expected after, off the green</span><span>this model again, from the new spot</span></div>
+        <div class="row"><span>Expected after, holed</span><span>0</span></div>
+      </div>
+      <p style="margin-top:15px">The map on the green does the work. It shows the putting model's expected putts to this hole
+        location from every point, using the green's measured slope and speed. Close to the hole it is near 1. Five
+        metres away it is already about 1.8.</p>
+      <figure class="plan">
+        <svg class="plot" id="plan" viewBox="0 0 620 520" role="img"
+          aria-label="Plan view of the 7th green coloured by expected putts, with the start and finish of each bunker shot and its value."></svg>
+        <figcaption>The green from above, north up, coloured by expected putts. White dots are where shots
+          started and rings where they finished, labelled with each shot's value. In the table, distances are from the hole,
+          "Expected" is before the shot and "Putts" is expected putts where it finished.</figcaption>
+      </figure>
+      <div class="scroller"><table id="shottab"></table></div>
+      <div class="eg">
+        <p class="lbl">Same spot, different shots</p>
+        <p>Hoey, Harman and Higgo played from within a metre of each other, so the shot was worth about
+          2.4 strokes for each of them. Hoey left it 0.5 metres away: <b>+0.37</b>. Harman left it 1.2 metres away: <b>+0.28</b>. Higgo
+          ran it 8 metres past: <b>&minus;0.51</b>. The value depends on the shot alone. It does not change
+          with whether the next putt dropped.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+  <div class="stepno">6<small>COURSE</small></div>
+  <div>
+    <h2>Courses play differently, and mostly the same each year</h2>
+    <div class="col">
+      <p>Rough height, sand and firmness differ from course to course and from year to year. These are fitted
+        as effects on top of the model: one for each course and lie that carries over every year, one for each tournament
+        and lie, and smaller ones for each round, green and hole location. With six seasons
+        it can be measured how much of a course's character carries over:</p>
+      <div class="scroller"><table id="permtab"></table></div>
+      <p style="margin-top:14px">About three quarters is permanent. Each course's effects, estimated from its earlier editions, improve the
+        prediction of its next edition by <strong>0.38%</strong> of the error. With four or more earlier editions the improvement is
+        0.65%. Weighting recent years more does no better than weighting every year equally. Within a tournament,
+        rounds 1&ndash;2 improve the prediction of rounds 3&ndash;4 by a further 0.13%.</p>
+      <figure>
+        <div class="scroller"><svg class="plot" id="rfplot" role="img"
+          aria-label="Extra cost of rough over fairway at each course with three or more editions, with uncertainty."></svg></div>
+        <figcaption>How much more a shot from rough costs than one from the fairway, beyond the average course, forecast
+          for each course's next edition. Courses with three or more editions, with 95% intervals.</figcaption>
+      </figure>
+      <figure>
+        <p class="key" id="histkey"></p>
+        <div class="scroller"><svg class="plot" id="histplot" viewBox="0 0 700 280" role="img"
+          aria-label="Rough minus fairway by season for three courses."></svg></div>
+        <figcaption>Rough minus fairway, season by season, for three courses. Dots are each year's own estimate, lines
+          the model's combined estimate. Sawgrass and Muirfield Village have played harsher since 2024&ndash;25, and Pebble Beach easier.</figcaption>
+      </figure>
+      <div class="eg">
+        <p class="lbl">The example</p>
+        <p>The shot values in step 5 are against an average course. Pebble Beach's bunkers in 2026 played
+          <b>0.01 strokes per shot easier</b> than average. When players are rated, all the course, round, green and hole-location
+          effects are fitted at the same time, so a player gets no credit for an easy setup.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+  <div class="stepno">7<small>PLAYERS</small></div>
+  <div>
+    <h2>Player ability</h2>
+    <div class="col">
+      <p>Each player gets a rating for strokes gained per shot, separately for bunker and non-bunker shots. Each rating has a career part and a
+        smaller part for each season. Putting is taken out exactly as in step 5: a ball on the green is valued at
+        the expected putts from where it stopped. The ratings are converted to strokes per round using the tour
+        average of <strong>6.6 non-bunker and 1.5 bunker shots</strong> per round.</p>
+      <div class="rows">
+        <div class="row"><span>Spread between players (SD)</span><span>0.18 strokes per round</span></div>
+        <div class="row"><span>Non-bunker skill that is career, not season</span><span>94%</span></div>
+        <div class="row"><span>Bunker skill that is career, not season</span><span>52%</span></div>
+        <div class="row"><span>Split-half reliability, non-bunker / bunker</span><span>0.82 / 0.76</span></div>
+        <div class="row"><span>Correlation, bunker with non-bunker</span><span>0.78</span></div>
+        <div class="row"><span>Correlation with putting skill</span><span>0.34</span></div>
+      </div>
+      <p style="margin-top:15px">A career rating predicts the next season's shots. Adding last season's form on top
+        improves nothing measurable. Bunker play varies more from season to season.</p>
+      <figure>
+        <div class="scroller"><svg class="plot" id="players" viewBox="0 0 700 340" role="img"
+          aria-label="Every player's career short-game rating, best to worst, each with an uncertainty bar."></svg></div>
+        <figcaption id="pcap"></figcaption>
+      </figure>
+      <h3>Every player</h3>
+      <p>Players with at least 500 short-game shots. Ratings in colour have a 95% interval that excludes zero. Click a heading to sort.</p>
+      <input id="pfind" class="pfind" type="search" placeholder="Find a player" aria-label="Find a player">
+      <div class="ptable">
+        <table id="ptab">
+          <thead><tr>
+            <th data-k="0">#</th><th data-k="1" class="nm">Player</th><th data-k="2">Seasons</th>
+            <th data-k="3">Shots</th><th data-k="4">Per round</th><th data-k="5">95% interval</th>
+            <th data-k="6">Non-bunker</th><th data-k="7">Bunker</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="pcount" id="pcount"></p>
+    </div>
+  </div>
+</section>
+
+<!-- limits -->
+<section class="step">
+  <div class="stepno aside"><small>LIMITS</small></div>
+  <div>
+    <h2>Limitations</h2>
+    <div class="col">
+      <div class="caveat">
+        <p><b>The lie is a label.</b> How the ball sits in the rough, sitting up or buried, is not recorded. That is
+          most of what the model cannot explain. There is no separate fringe lie.</p>
+        <p><b>"Other" is a mix</b> of very different ground, so its course effects are large and it is the
+          least certain lie.</p>
+        <p><b>Expected putts after the shot come from the putting model</b>, so that model's limits carry over,
+          including green speeds borrowed from other years.</p>
+        <p><b>Stance comes from the terrain survey.</b> In 21 tournaments the terrain does not match the shot
+          tracking well. Stance is worth less there, and leaving them out changes the stance effects by at most 0.007.</p>
+        <p><b>Green speed, wind and firmness are not inputs.</b> Green speed showed no effect when tested. Wind and firmness are
+          absorbed by the tournament and round effects.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cta">
+  <a class="go" href="../putting/">How the Putting Model Works <span>&rarr;</span></a>
+  <p>The model behind the expected putts on the green: how a ball is rolled across each surveyed green, and
+    the chance of one putt and of three.</p>
+</div>
+<div class="cta" style="margin-top:28px">
+  <a class="go" href="pebble7/">Pebble Beach 7th: Short-Game Map <span>&rarr;</span></a>
+  <p>Expected strokes to hole out from every spot around the 7th green, for each 2026 hole location, with a layer for each input.</p>
+</div>
+
+<footer>
+  <div>Shots from off the green within 50 m of its edge &middot; tested on courses held out of the fit &middot;
+    course, tournament, round, green and hole-location effects fitted alongside</div>
+  <div>PGA Tour 2021&ndash;26 &middot; 571,287 shots from 195 tournaments on 67 courses</div>
+</footer>
+
+</div>
+
+<script id="data" type="application/json">{"example":{"tournament":"R2026005","hole":7,"round":4,"stimp":11.93,"pin":[165.724,-521.816,-37.186],"tfw":[-0.049663,-0.005807,-0.005807,0.049663,212.084935,-546.924832,1678,3299],"heat":{"x0":158.869,"y0":-530.294,"step":0.75,"nx":24,"ny":30,"ep":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.895,1.89,1.885,1.885,1.886,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.876,1.867,1.859,1.855,1.856,1.859,1.866,1.878,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.881,1.861,1.844,1.83,1.82,1.815,1.816,1.824,1.836,1.852,1.869,1.89,1.911,null,null,null,null,null,null,null,null,null,null,1.884,1.858,1.831,1.806,1.784,1.771,1.764,1.764,1.779,1.796,1.819,1.843,1.868,1.893,1.913,1.93,1.944,null,null,null,null,null,null,null,1.861,1.829,1.793,1.758,1.727,1.706,1.699,1.702,1.72,1.747,1.782,1.814,1.847,1.876,1.898,1.916,1.932,1.947,null,null,null,null,null,1.869,1.835,1.794,1.749,1.702,1.658,1.626,1.609,1.619,1.646,1.692,1.74,1.785,1.825,1.856,1.881,1.902,1.929,1.938,null,null,null,null,null,1.845,1.806,1.756,1.699,1.635,1.569,1.514,1.486,1.502,1.551,1.625,1.693,1.752,1.798,1.835,1.864,1.888,1.908,1.926,1.942,null,null,null,null,1.823,1.778,1.72,1.651,1.564,1.466,1.357,1.287,1.32,1.431,1.549,1.641,1.712,1.769,1.812,1.846,1.874,1.896,1.916,1.934,null,null,null,null,1.813,1.762,1.696,1.61,1.5,1.337,1.131,1.04,1.083,1.277,1.464,1.588,1.678,1.743,1.793,1.831,1.862,1.888,1.912,1.929,null,null,null,null,1.806,1.755,1.683,1.589,1.457,1.245,1.022,null,1.004,1.156,1.397,1.549,1.653,1.727,1.781,1.824,1.858,1.885,1.908,null,null,null,null,null,1.802,1.75,1.681,1.591,1.466,1.262,1.038,1.001,1.012,1.172,1.398,1.541,1.646,1.722,1.777,1.822,1.857,1.888,1.908,null,null,null,null,null,null,1.76,1.697,1.617,1.509,1.365,1.195,1.101,1.149,1.312,1.459,1.575,1.663,1.733,1.786,1.828,1.861,1.888,null,null,null,null,null,null,null,1.781,1.725,1.658,1.579,1.484,1.396,1.348,1.371,1.451,1.547,1.63,1.698,1.755,1.802,1.839,1.87,1.894,null,null,null,null,null,null,null,null,1.76,1.706,1.651,1.587,1.539,1.516,1.523,1.567,1.628,1.687,1.737,1.781,1.821,1.854,1.881,1.903,null,null,null,null,null,null,null,null,1.794,1.759,1.716,1.675,1.648,1.629,1.634,1.656,1.697,1.738,1.775,1.81,1.84,1.868,1.892,null,null,null,null,null,null,null,null,null,null,1.801,1.772,1.749,1.73,1.712,1.717,1.73,1.756,1.783,1.811,1.836,1.86,1.884,1.903,null,null,null,null,null,null,null,null,null,null,1.843,1.826,1.807,1.79,1.775,1.778,1.787,1.802,1.823,1.841,1.862,1.879,1.898,null,null,null,null,null,null,null,null,null,null,null,null,1.871,1.852,1.835,1.822,1.825,1.832,1.842,1.854,1.868,1.883,1.899,1.913,null,null,null,null,null,null,null,null,null,null,null,null,1.905,1.885,1.869,1.86,1.86,1.868,1.875,1.882,1.893,1.902,1.915,1.928,null,null,null,null,null,null,null,null,null,null,null,null,1.929,1.91,1.896,1.889,1.889,1.897,1.902,1.907,1.913,1.922,1.928,null,null,null,null,null,null,null,null,null,null,null,null,null,1.946,1.93,1.918,1.913,1.914,1.919,1.925,1.928,1.932,1.94,1.943,null,null,null,null,null,null,null,null,null,null,null,null,null,1.962,1.945,1.937,1.935,1.935,1.939,1.943,1.947,1.95,1.955,1.961,null,null,null,null,null,null,null,null,null,null,null,null,null,1.976,1.959,1.955,1.954,1.954,1.957,1.96,1.964,1.968,1.97,1.976,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.973,1.972,1.971,1.971,1.972,1.976,1.979,1.983,1.986,1.991,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.984,1.988,1.988,1.987,1.988,1.99,1.993,1.997,2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2.002,2.003,2.002,2.002,2.004,2.006,2.01,2.013,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"shots":[{"player":"Jhonattan Vegas","playerId":"27064","stroke":2,"lie":"Bunker","code":"OGS","d_pin":15.6258,"dedge":8.2814,"gth":7.2064,"elev_bank":1.1946,"elev_green":-0.2513,"slope_along":0.584,"stance_up":12.4486,"stance_side":1.8326,"E":2.42555,"putts_after":1.89176,"y":2.89176,"value":-0.46621,"strokes":3,"start":[173.602,-535.31,-38.129],"finish":[164.511,-515.041,-37.211],"map_putts":1.885},{"player":"Brian Harman","playerId":"27644","stroke":2,"lie":"Bunker","code":"OGS","d_pin":9.198,"dedge":3.689,"gth":5.4346,"elev_bank":0.9302,"elev_green":0.0044,"slope_along":0.2741,"stance_up":20.0875,"stance_side":-0.953,"E":2.38266,"putts_after":1.107,"y":2.107,"value":0.27567,"strokes":2,"start":[156.955,-519.039,-38.12],"finish":[164.506,-521.703,-37.179],"map_putts":1.137},{"player":"Shane Lowry","playerId":"33204","stroke":2,"lie":"Bunker","code":"OGS","d_pin":10.5529,"dedge":4.0837,"gth":5.5699,"elev_bank":1.4927,"elev_green":-0.1105,"slope_along":-0.3862,"stance_up":29.9566,"stance_side":-3.3775,"E":2.45811,"putts_after":1.17015,"y":2.17015,"value":0.28797,"strokes":2,"start":[158.86,-513.8,-38.568],"finish":[167.152,-521.902,-37.199],"map_putts":1.169},{"player":"Aaron Rai","playerId":"46414","stroke":2,"lie":"Bunker","code":"OGS","d_pin":12.8438,"dedge":5.7174,"gth":5.5828,"elev_bank":1.7739,"elev_green":-0.1143,"slope_along":-0.3921,"stance_up":3.6615,"stance_side":-0.7318,"E":2.44949,"putts_after":1.34663,"y":2.34663,"value":0.10287,"strokes":2,"start":[157.42,-512.017,-38.845],"finish":[167.422,-522.714,-37.182],"map_putts":1.342},{"player":"Maverick McNealy","playerId":"46442","stroke":2,"lie":"Bunker","code":"OGS","d_pin":11.4092,"dedge":5.0332,"gth":5.4797,"elev_bank":1.6647,"elev_green":-0.1041,"slope_along":-0.3378,"stance_up":14.7008,"stance_side":7.1912,"E":2.40566,"putts_after":1.82696,"y":2.82696,"value":-0.42131,"strokes":3,"start":[157.944,-513.47,-38.746],"finish":[169.343,-525.973,-37.072],"map_putts":1.82},{"player":"Rico Hoey","playerId":"51696","stroke":2,"lie":"Bunker","code":"OGS","d_pin":9.3035,"dedge":3.6609,"gth":5.5472,"elev_bank":0.9185,"elev_green":0.016,"slope_along":0.3684,"stance_up":16.9512,"stance_side":3.5104,"E":2.37151,"putts_after":1.00132,"y":2.00132,"value":0.37019,"strokes":2,"start":[156.656,-519.737,-38.12],"finish":[165.226,-522.049,-37.182],"map_putts":1.023},{"player":"Garrick Higgo","playerId":"54421","stroke":2,"lie":"Bunker","code":"OGS","d_pin":9.0176,"dedge":3.3925,"gth":5.5321,"elev_bank":0.8718,"elev_green":0.0155,"slope_along":0.3574,"stance_up":27.2764,"stance_side":3.9529,"E":2.42482,"putts_after":1.93078,"y":2.93078,"value":-0.50596,"strokes":3,"start":[156.954,-519.717,-38.073],"finish":[172.695,-525.972,-37.088],"map_putts":1.926}],"greenZ":-37.191,"steps":[{"step":"An average bunker shot from this distance","value":2.3868},{"step":"Distance to the edge","value":2.4106},{"step":"Green between the edge and the hole","value":2.3375},{"step":"Rise from ball to edge, and edge to hole","value":2.3321},{"step":"Green slope at the hole","value":2.3547},{"step":"Stance","value":2.3827}]},"curves":[{"lie":"Fairway","d":3,"E":1.6592},{"lie":"Fairway","d":4,"E":1.78},{"lie":"Fairway","d":5,"E":1.8611},{"lie":"Fairway","d":6,"E":1.9133},{"lie":"Fairway","d":7,"E":1.9532},{"lie":"Fairway","d":8,"E":1.9912},{"lie":"Fairway","d":10,"E":2.0728},{"lie":"Fairway","d":12,"E":2.1446},{"lie":"Fairway","d":14,"E":2.1974},{"lie":"Fairway","d":16,"E":2.239},{"lie":"Fairway","d":18,"E":2.2736},{"lie":"Fairway","d":20,"E":2.3021},{"lie":"Fairway","d":23,"E":2.3402},{"lie":"Fairway","d":26,"E":2.3777},{"lie":"Fairway","d":30,"E":2.4263},{"lie":"Fairway","d":35,"E":2.4822},{"lie":"Fairway","d":40,"E":2.5248},{"lie":"Fairway","d":45,"E":2.5602},{"lie":"Fairway","d":50,"E":2.5907},{"lie":"Intermediate","d":4,"E":1.8953},{"lie":"Intermediate","d":5,"E":1.9539},{"lie":"Intermediate","d":6,"E":1.9989},{"lie":"Intermediate","d":7,"E":2.0339},{"lie":"Intermediate","d":8,"E":2.0682},{"lie":"Intermediate","d":10,"E":2.1341},{"lie":"Intermediate","d":12,"E":2.1941},{"lie":"Intermediate","d":14,"E":2.2385},{"lie":"Intermediate","d":16,"E":2.2755},{"lie":"Intermediate","d":18,"E":2.3147},{"lie":"Intermediate","d":20,"E":2.3472},{"lie":"Intermediate","d":23,"E":2.3898},{"lie":"Intermediate","d":26,"E":2.4252},{"lie":"Intermediate","d":30,"E":2.472},{"lie":"Intermediate","d":35,"E":2.5219},{"lie":"Intermediate","d":40,"E":2.565},{"lie":"Intermediate","d":45,"E":2.6073},{"lie":"Intermediate","d":50,"E":2.638},{"lie":"Primary rough","d":4,"E":1.9515},{"lie":"Primary rough","d":5,"E":2.0425},{"lie":"Primary rough","d":6,"E":2.1089},{"lie":"Primary rough","d":7,"E":2.161},{"lie":"Primary rough","d":8,"E":2.206},{"lie":"Primary rough","d":10,"E":2.2794},{"lie":"Primary rough","d":12,"E":2.3368},{"lie":"Primary rough","d":14,"E":2.3819},{"lie":"Primary rough","d":16,"E":2.4195},{"lie":"Primary rough","d":18,"E":2.4495},{"lie":"Primary rough","d":20,"E":2.4775},{"lie":"Primary rough","d":23,"E":2.5144},{"lie":"Primary rough","d":26,"E":2.5485},{"lie":"Primary rough","d":30,"E":2.5907},{"lie":"Primary rough","d":35,"E":2.6463},{"lie":"Primary rough","d":40,"E":2.6981},{"lie":"Primary rough","d":45,"E":2.7452},{"lie":"Primary rough","d":50,"E":2.787},{"lie":"Bunker","d":6,"E":2.3375},{"lie":"Bunker","d":7,"E":2.3424},{"lie":"Bunker","d":8,"E":2.3582},{"lie":"Bunker","d":10,"E":2.3965},{"lie":"Bunker","d":12,"E":2.4194},{"lie":"Bunker","d":14,"E":2.4202},{"lie":"Bunker","d":16,"E":2.4107},{"lie":"Bunker","d":18,"E":2.4125},{"lie":"Bunker","d":20,"E":2.4276},{"lie":"Bunker","d":23,"E":2.4645},{"lie":"Bunker","d":26,"E":2.5105},{"lie":"Bunker","d":30,"E":2.577},{"lie":"Bunker","d":35,"E":2.6717},{"lie":"Bunker","d":40,"E":2.7723},{"lie":"Bunker","d":45,"E":2.8644},{"lie":"Bunker","d":50,"E":2.9512},{"lie":"Other","d":10,"E":2.6202},{"lie":"Other","d":12,"E":2.6642},{"lie":"Other","d":14,"E":2.6896},{"lie":"Other","d":16,"E":2.7122},{"lie":"Other","d":18,"E":2.731},{"lie":"Other","d":20,"E":2.75},{"lie":"Other","d":23,"E":2.7881},{"lie":"Other","d":26,"E":2.822},{"lie":"Other","d":30,"E":2.8859},{"lie":"Other","d":35,"E":2.9448},{"lie":"Other","d":40,"E":2.9941},{"lie":"Other","d":45,"E":3.0336},{"lie":"Other","d":50,"E":3.0593}],"effects":[{"input":"gth","lie":"Fairway","x":1,"effect":0.2931},{"input":"gth","lie":"Fairway","x":1.542,"effect":0.3595},{"input":"gth","lie":"Fairway","x":2.083,"effect":0.375},{"input":"gth","lie":"Fairway","x":2.625,"effect":0.357},{"input":"gth","lie":"Fairway","x":3.167,"effect":0.3201},{"input":"gth","lie":"Fairway","x":3.708,"effect":0.276},{"input":"gth","lie":"Fairway","x":4.25,"effect":0.2315},{"input":"gth","lie":"Fairway","x":4.792,"effect":0.1907},{"input":"gth","lie":"Fairway","x":5.333,"effect":0.1552},{"input":"gth","lie":"Fairway","x":5.875,"effect":0.1251},{"input":"gth","lie":"Fairway","x":6.417,"effect":0.0997},{"input":"gth","lie":"Fairway","x":6.958,"effect":0.0782},{"input":"gth","lie":"Fairway","x":7.5,"effect":0.0597},{"input":"gth","lie":"Fairway","x":8.042,"effect":0.0437},{"input":"gth","lie":"Fairway","x":8.583,"effect":0.0297},{"input":"gth","lie":"Fairway","x":9.125,"effect":0.0173},{"input":"gth","lie":"Fairway","x":9.667,"effect":0.0063},{"input":"gth","lie":"Fairway","x":10.208,"effect":-0.0037},{"input":"gth","lie":"Fairway","x":10.75,"effect":-0.0128},{"input":"gth","lie":"Fairway","x":11.292,"effect":-0.021},{"input":"gth","lie":"Fairway","x":11.833,"effect":-0.0284},{"input":"gth","lie":"Fairway","x":12.375,"effect":-0.0351},{"input":"gth","lie":"Fairway","x":12.917,"effect":-0.0411},{"input":"gth","lie":"Fairway","x":13.458,"effect":-0.0464},{"input":"gth","lie":"Fairway","x":14,"effect":-0.051},{"input":"dedge_out","lie":"Fairway","x":0,"effect":-0.0066},{"input":"dedge_out","lie":"Fairway","x":0.583,"effect":-0.0124},{"input":"dedge_out","lie":"Fairway","x":1.167,"effect":-0.0108},{"input":"dedge_out","lie":"Fairway","x":1.75,"effect":-0.0059},{"input":"dedge_out","lie":"Fairway","x":2.333,"effect":-0.0018},{"input":"dedge_out","lie":"Fairway","x":2.917,"effect":0.0008},{"input":"dedge_out","lie":"Fairway","x":3.5,"effect":0.0018},{"input":"dedge_out","lie":"Fairway","x":4.083,"effect":0.0017},{"input":"dedge_out","lie":"Fairway","x":4.667,"effect":0.0008},{"input":"dedge_out","lie":"Fairway","x":5.25,"effect":-0.0007},{"input":"dedge_out","lie":"Fairway","x":5.833,"effect":-0.0023},{"input":"dedge_out","lie":"Fairway","x":6.417,"effect":-0.004},{"input":"dedge_out","lie":"Fairway","x":7,"effect":-0.0057},{"input":"dedge_out","lie":"Fairway","x":7.583,"effect":-0.0074},{"input":"dedge_out","lie":"Fairway","x":8.167,"effect":-0.0091},{"input":"dedge_out","lie":"Fairway","x":8.75,"effect":-0.0109},{"input":"dedge_out","lie":"Fairway","x":9.333,"effect":-0.0128},{"input":"dedge_out","lie":"Fairway","x":9.917,"effect":-0.0148},{"input":"dedge_out","lie":"Fairway","x":10.5,"effect":-0.0169},{"input":"dedge_out","lie":"Fairway","x":11.083,"effect":-0.0191},{"input":"dedge_out","lie":"Fairway","x":11.667,"effect":-0.0214},{"input":"dedge_out","lie":"Fairway","x":12.25,"effect":-0.0239},{"input":"dedge_out","lie":"Fairway","x":12.833,"effect":-0.0265},{"input":"dedge_out","lie":"Fairway","x":13.417,"effect":-0.0292},{"input":"dedge_out","lie":"Fairway","x":14,"effect":-0.0321},{"input":"elev_bank","lie":"Fairway","x":-1.138,"effect":0.0149},{"input":"elev_bank","lie":"Fairway","x":-0.964,"effect":-0.001},{"input":"elev_bank","lie":"Fairway","x":-0.791,"effect":-0.011},{"input":"elev_bank","lie":"Fairway","x":-0.618,"effect":-0.0158},{"input":"elev_bank","lie":"Fairway","x":-0.445,"effect":-0.0159},{"input":"elev_bank","lie":"Fairway","x":-0.271,"effect":-0.0121},{"input":"elev_bank","lie":"Fairway","x":-0.098,"effect":-0.0051},{"input":"elev_bank","lie":"Fairway","x":0.075,"effect":0.0044},{"input":"elev_bank","lie":"Fairway","x":0.248,"effect":0.0158},{"input":"elev_bank","lie":"Fairway","x":0.422,"effect":0.0284},{"input":"elev_bank","lie":"Fairway","x":0.595,"effect":0.0416},{"input":"elev_bank","lie":"Fairway","x":0.768,"effect":0.0546},{"input":"elev_bank","lie":"Fairway","x":0.941,"effect":0.0667},{"input":"elev_bank","lie":"Fairway","x":1.115,"effect":0.0774},{"input":"elev_bank","lie":"Fairway","x":1.288,"effect":0.0863},{"input":"elev_bank","lie":"Fairway","x":1.461,"effect":0.094},{"input":"elev_bank","lie":"Fairway","x":1.634,"effect":0.1007},{"input":"elev_bank","lie":"Fairway","x":1.808,"effect":0.107},{"input":"elev_bank","lie":"Fairway","x":1.981,"effect":0.1131},{"input":"elev_bank","lie":"Fairway","x":2.154,"effect":0.1196},{"input":"elev_bank","lie":"Fairway","x":2.327,"effect":0.1268},{"input":"elev_bank","lie":"Fairway","x":2.501,"effect":0.1352},{"input":"elev_bank","lie":"Fairway","x":2.674,"effect":0.1451},{"input":"elev_bank","lie":"Fairway","x":2.847,"effect":0.1569},{"input":"elev_bank","lie":"Fairway","x":3.02,"effect":0.1711},{"input":"elev_green","lie":"Fairway","x":-0.536,"effect":-0.0106},{"input":"elev_green","lie":"Fairway","x":-0.481,"effect":-0.0111},{"input":"elev_green","lie":"Fairway","x":-0.426,"effect":-0.012},{"input":"elev_green","lie":"Fairway","x":-0.37,"effect":-0.0132},{"input":"elev_green","lie":"Fairway","x":-0.315,"effect":-0.014},{"input":"elev_green","lie":"Fairway","x":-0.26,"effect":-0.0143},{"input":"elev_green","lie":"Fairway","x":-0.205,"effect":-0.0137},{"input":"elev_green","lie":"Fairway","x":-0.15,"effect":-0.0118},{"input":"elev_green","lie":"Fairway","x":-0.095,"effect":-0.0087},{"input":"elev_green","lie":"Fairway","x":-0.04,"effect":-0.0042},{"input":"elev_green","lie":"Fairway","x":0.015,"effect":0.0017},{"input":"elev_green","lie":"Fairway","x":0.07,"effect":0.009},{"input":"elev_green","lie":"Fairway","x":0.125,"effect":0.0173},{"input":"elev_green","lie":"Fairway","x":0.18,"effect":0.0267},{"input":"elev_green","lie":"Fairway","x":0.235,"effect":0.0366},{"input":"elev_green","lie":"Fairway","x":0.29,"effect":0.047},{"input":"elev_green","lie":"Fairway","x":0.345,"effect":0.0575},{"input":"elev_green","lie":"Fairway","x":0.4,"effect":0.0678},{"input":"elev_green","lie":"Fairway","x":0.455,"effect":0.0778},{"input":"elev_green","lie":"Fairway","x":0.51,"effect":0.0872},{"input":"elev_green","lie":"Fairway","x":0.565,"effect":0.0958},{"input":"elev_green","lie":"Fairway","x":0.62,"effect":0.1037},{"input":"elev_green","lie":"Fairway","x":0.675,"effect":0.1106},{"input":"elev_green","lie":"Fairway","x":0.73,"effect":0.1168},{"input":"elev_green","lie":"Fairway","x":0.785,"effect":0.122},{"input":"slope_along","lie":"Fairway","x":-2.929,"effect":-0.0923},{"input":"slope_along","lie":"Fairway","x":-2.701,"effect":-0.0935},{"input":"slope_along","lie":"Fairway","x":-2.473,"effect":-0.0929},{"input":"slope_along","lie":"Fairway","x":-2.245,"effect":-0.0902},{"input":"slope_along","lie":"Fairway","x":-2.017,"effect":-0.0856},{"input":"slope_along","lie":"Fairway","x":-1.789,"effect":-0.0791},{"input":"slope_along","lie":"Fairway","x":-1.561,"effect":-0.0711},{"input":"slope_along","lie":"Fairway","x":-1.333,"effect":-0.0619},{"input":"slope_along","lie":"Fairway","x":-1.105,"effect":-0.0519},{"input":"slope_along","lie":"Fairway","x":-0.877,"effect":-0.0414},{"input":"slope_along","lie":"Fairway","x":-0.649,"effect":-0.0306},{"input":"slope_along","lie":"Fairway","x":-0.421,"effect":-0.0198},{"input":"slope_along","lie":"Fairway","x":-0.193,"effect":-0.0091},{"input":"slope_along","lie":"Fairway","x":0.035,"effect":0.0017},{"input":"slope_along","lie":"Fairway","x":0.263,"effect":0.0125},{"input":"slope_along","lie":"Fairway","x":0.491,"effect":0.0235},{"input":"slope_along","lie":"Fairway","x":0.719,"effect":0.0349},{"input":"slope_along","lie":"Fairway","x":0.947,"effect":0.0468},{"input":"slope_along","lie":"Fairway","x":1.175,"effect":0.0592},{"input":"slope_along","lie":"Fairway","x":1.403,"effect":0.0722},{"input":"slope_along","lie":"Fairway","x":1.631,"effect":0.0858},{"input":"slope_along","lie":"Fairway","x":1.859,"effect":0.0998},{"input":"slope_along","lie":"Fairway","x":2.087,"effect":0.114},{"input":"slope_along","lie":"Fairway","x":2.315,"effect":0.1284},{"input":"slope_along","lie":"Fairway","x":2.543,"effect":0.1429},{"input":"stance_up","lie":"Fairway","x":-19.09,"effect":0.1054},{"input":"stance_up","lie":"Fairway","x":-16.744,"effect":0.0864},{"input":"stance_up","lie":"Fairway","x":-14.398,"effect":0.069},{"input":"stance_up","lie":"Fairway","x":-12.053,"effect":0.0533},{"input":"stance_up","lie":"Fairway","x":-9.707,"effect":0.0394},{"input":"stance_up","lie":"Fairway","x":-7.361,"effect":0.0272},{"input":"stance_up","lie":"Fairway","x":-5.015,"effect":0.0167},{"input":"stance_up","lie":"Fairway","x":-2.67,"effect":0.008},{"input":"stance_up","lie":"Fairway","x":-0.324,"effect":0.0008},{"input":"stance_up","lie":"Fairway","x":2.022,"effect":-0.0047},{"input":"stance_up","lie":"Fairway","x":4.367,"effect":-0.0087},{"input":"stance_up","lie":"Fairway","x":6.713,"effect":-0.0113},{"input":"stance_up","lie":"Fairway","x":9.059,"effect":-0.0127},{"input":"stance_up","lie":"Fairway","x":11.405,"effect":-0.013},{"input":"stance_up","lie":"Fairway","x":13.75,"effect":-0.0124},{"input":"stance_up","lie":"Fairway","x":16.096,"effect":-0.011},{"input":"stance_up","lie":"Fairway","x":18.442,"effect":-0.009},{"input":"stance_up","lie":"Fairway","x":20.788,"effect":-0.0066},{"input":"stance_up","lie":"Fairway","x":23.133,"effect":-0.0038},{"input":"stance_up","lie":"Fairway","x":25.479,"effect":-0.0009},{"input":"stance_up","lie":"Fairway","x":27.825,"effect":0.0022},{"input":"stance_up","lie":"Fairway","x":30.171,"effect":0.0053},{"input":"stance_up","lie":"Fairway","x":32.516,"effect":0.0084},{"input":"stance_up","lie":"Fairway","x":34.862,"effect":0.0115},{"input":"stance_up","lie":"Fairway","x":37.208,"effect":0.0146},{"input":"stance_up","lie":"Bunker","x":-19.09,"effect":0.1513},{"input":"stance_up","lie":"Bunker","x":-16.744,"effect":0.1375},{"input":"stance_up","lie":"Bunker","x":-14.398,"effect":0.1215},{"input":"stance_up","lie":"Bunker","x":-12.053,"effect":0.1035},{"input":"stance_up","lie":"Bunker","x":-9.707,"effect":0.0837},{"input":"stance_up","lie":"Bunker","x":-7.361,"effect":0.0629},{"input":"stance_up","lie":"Bunker","x":-5.015,"effect":0.0418},{"input":"stance_up","lie":"Bunker","x":-2.67,"effect":0.0214},{"input":"stance_up","lie":"Bunker","x":-0.324,"effect":0.0024},{"input":"stance_up","lie":"Bunker","x":2.022,"effect":-0.014},{"input":"stance_up","lie":"Bunker","x":4.367,"effect":-0.0271},{"input":"stance_up","lie":"Bunker","x":6.713,"effect":-0.0362},{"input":"stance_up","lie":"Bunker","x":9.059,"effect":-0.0411},{"input":"stance_up","lie":"Bunker","x":11.405,"effect":-0.0416},{"input":"stance_up","lie":"Bunker","x":13.75,"effect":-0.0379},{"input":"stance_up","lie":"Bunker","x":16.096,"effect":-0.0306},{"input":"stance_up","lie":"Bunker","x":18.442,"effect":-0.0204},{"input":"stance_up","lie":"Bunker","x":20.788,"effect":-0.0079},{"input":"stance_up","lie":"Bunker","x":23.133,"effect":0.0059},{"input":"stance_up","lie":"Bunker","x":25.479,"effect":0.0204},{"input":"stance_up","lie":"Bunker","x":27.825,"effect":0.035},{"input":"stance_up","lie":"Bunker","x":30.171,"effect":0.0492},{"input":"stance_up","lie":"Bunker","x":32.516,"effect":0.063},{"input":"stance_up","lie":"Bunker","x":34.862,"effect":0.0762},{"input":"stance_up","lie":"Bunker","x":37.208,"effect":0.0892},{"input":"stance_side","lie":"Fairway","x":-24.823,"effect":0.0573},{"input":"stance_side","lie":"Fairway","x":-22.794,"effect":0.0522},{"input":"stance_side","lie":"Fairway","x":-20.766,"effect":0.0468},{"input":"stance_side","lie":"Fairway","x":-18.737,"effect":0.0412},{"input":"stance_side","lie":"Fairway","x":-16.708,"effect":0.0354},{"input":"stance_side","lie":"Fairway","x":-14.68,"effect":0.0296},{"input":"stance_side","lie":"Fairway","x":-12.651,"effect":0.0238},{"input":"stance_side","lie":"Fairway","x":-10.622,"effect":0.0184},{"input":"stance_side","lie":"Fairway","x":-8.594,"effect":0.0132},{"input":"stance_side","lie":"Fairway","x":-6.565,"effect":0.0087},{"input":"stance_side","lie":"Fairway","x":-4.536,"effect":0.0049},{"input":"stance_side","lie":"Fairway","x":-2.508,"effect":0.0021},{"input":"stance_side","lie":"Fairway","x":-0.479,"effect":0.0003},{"input":"stance_side","lie":"Fairway","x":1.55,"effect":-0.0004},{"input":"stance_side","lie":"Fairway","x":3.578,"effect":0.0002},{"input":"stance_side","lie":"Fairway","x":5.607,"effect":0.0021},{"input":"stance_side","lie":"Fairway","x":7.636,"effect":0.0053},{"input":"stance_side","lie":"Fairway","x":9.664,"effect":0.0097},{"input":"stance_side","lie":"Fairway","x":11.693,"effect":0.0152},{"input":"stance_side","lie":"Fairway","x":13.722,"effect":0.0216},{"input":"stance_side","lie":"Fairway","x":15.75,"effect":0.0289},{"input":"stance_side","lie":"Fairway","x":17.779,"effect":0.0368},{"input":"stance_side","lie":"Fairway","x":19.808,"effect":0.0451},{"input":"stance_side","lie":"Fairway","x":21.836,"effect":0.0536},{"input":"stance_side","lie":"Fairway","x":23.865,"effect":0.0623}],"courses":{"decomposition":[{"lie":"Fairway","sd_permanent":0.0326,"sd_edition":0.01467,"permanent_share":0.83158,"n_shots":248304},{"lie":"Intermediate","sd_permanent":0.03339,"sd_edition":0.01394,"permanent_share":0.85151,"n_shots":45376},{"lie":"Primary rough","sd_permanent":0.04892,"sd_edition":0.02989,"permanent_share":0.72812,"n_shots":160821},{"lie":"Bunker","sd_permanent":0.03863,"sd_edition":0.02425,"permanent_share":0.7173,"n_shots":104767},{"lie":"Other","sd_permanent":0.13109,"sd_edition":0.10246,"permanent_share":0.62077,"n_shots":12019},{"lie":"rough minus fairway","sd_permanent":0.04274,"sd_edition":0.0274,"permanent_share":0.7087,"n_shots":null}],"forecast":[{"course":"023","name":"Muirfield Village Golf Club","editions":5,"rf":0.0969,"rf_se":0.0416},{"course":"009","name":"Arnold Palmer's Bay Hill Club & Lodge","editions":5,"rf":0.0925,"rf_se":0.0416},{"course":"752","name":"Sedgefield Country Club","editions":6,"rf":0.0748,"rf_se":0.041},{"course":"011","name":"TPC Sawgrass - THE PLAYERS Stadium Course","editions":6,"rf":0.073,"rf_se":0.0409},{"course":"406","name":"Castle Pines Golf Club","editions":1,"rf":0.0619,"rf_se":0.0517},{"course":"934","name":"Hurstbourne Country Club","editions":2,"rf":0.0566,"rf_se":0.0457},{"course":"908","name":"Oakdale Golf & Country Club","editions":1,"rf":0.0564,"rf_se":0.0501},{"course":"004","name":"Torrey Pines Golf Course (South Course)","editions":5,"rf":0.0553,"rf_se":0.0416},{"course":"942","name":"The Cliffs at Walnut Cove","editions":1,"rf":0.0495,"rf_se":0.0502},{"course":"926","name":"Silverado Resort (North Course)","editions":3,"rf":0.0469,"rf_se":0.0434},{"course":"947","name":"Detroit Golf Club","editions":1,"rf":0.0456,"rf_se":0.0508},{"course":"772","name":"St. George's G&CC","editions":1,"rf":0.0411,"rf_se":0.0501},{"course":"901","name":"Wilmington Country Club","editions":1,"rf":0.0406,"rf_se":0.0517},{"course":"679","name":"Bellerive Country Club","editions":1,"rf":0.0403,"rf_se":0.0524},{"course":"886","name":"Liberty National Golf Club","editions":1,"rf":0.0373,"rf_se":0.0518},{"course":"882","name":"Caves Valley Golf Club","editions":2,"rf":0.0361,"rf_se":0.0466},{"course":"933","name":"East Lake Golf Club","editions":1,"rf":0.0336,"rf_se":0.0534},{"course":"665","name":"Innisbrook Resort and Golf Club - Copperhead Course","editions":5,"rf":0.0292,"rf_se":0.0413},{"course":"688","name":"East Lake Golf Club","editions":5,"rf":0.0289,"rf_se":0.0432},{"course":"896","name":"Olympia Fields Country Club (North Course)","editions":1,"rf":0.0181,"rf_se":0.052},{"course":"930","name":"Black Desert Resort","editions":3,"rf":0.0166,"rf_se":0.0437},{"course":"883","name":"TPC Twin Cities","editions":6,"rf":0.0143,"rf_se":0.0408},{"course":"876","name":"Detroit Golf Club","editions":5,"rf":0.0113,"rf_se":0.0413},{"course":"874","name":"Hamilton Golf & Country Club","editions":1,"rf":0.0111,"rf_se":0.0503},{"course":"513","name":"TPC Southwind","editions":6,"rf":0.0098,"rf_se":0.0413},{"course":"943","name":"Fazio Canyons Course - Omni Barton Creek Resort & Spa","editions":1,"rf":0.0038,"rf_se":0.0503},{"course":"935","name":"TPC Toronto at Osprey Valley - North Course","editions":2,"rf":0.0025,"rf_se":0.0458},{"course":"379","name":"The Philadelphia Cricket Club (Wissahickon Course)","editions":1,"rf":0.0022,"rf_se":0.0519},{"course":"503","name":"TPC River Highlands","editions":6,"rf":0.0014,"rf_se":0.0409},{"course":"669","name":"TPC Deere Run","editions":6,"rf":0.0004,"rf_se":0.0408},{"course":"931","name":"Tahoe Mountain Club (Old Greenwood)","editions":1,"rf":-0.0003,"rf_se":0.0501},{"course":"538","name":"TPC Summerlin","editions":4,"rf":-0.0015,"rf_se":0.0428},{"course":"977","name":"The Renaissance Club","editions":1,"rf":-0.0016,"rf_se":0.0503},{"course":"552","name":"Silverado Resort (North Course)","editions":2,"rf":-0.0024,"rf_se":0.0455},{"course":"939","name":"Torrey Pines Golf Course (South Course)","editions":1,"rf":-0.007,"rf_se":0.0511},{"course":"232","name":"Albany","editions":2,"rf":-0.0073,"rf_se":0.0626},{"course":"872","name":"Quail Hollow Club","editions":3,"rf":-0.0075,"rf_se":0.0436},{"course":"746","name":"The Country Club of Jackson","editions":4,"rf":-0.0085,"rf_se":0.0422},{"course":"006","name":"Waialae Country Club","editions":5,"rf":-0.0131,"rf_se":0.0416},{"course":"928","name":"PGA National - Champion Course","editions":3,"rf":-0.0147,"rf_se":0.0436},{"course":"945","name":"The Renaissance Club","editions":1,"rf":-0.016,"rf_se":0.0503},{"course":"925","name":"Dunes Golf and Beach Club","editions":3,"rf":-0.016,"rf_se":0.0434},{"course":"500","name":"The Riviera Country Club","editions":4,"rf":-0.0169,"rf_se":0.0422},{"course":"021","name":"Colonial Country Club","editions":5,"rf":-0.0184,"rf_se":0.0413},{"course":"944","name":"TPC Craig Ranch","editions":1,"rf":-0.0191,"rf_se":0.0509},{"course":"884","name":"Keene Trace Golf Club (Champion Trace)","editions":4,"rf":-0.02,"rf_se":0.0421},{"course":"951","name":"Vidanta Vallarta","editions":1,"rf":-0.0217,"rf_se":0.0504},{"course":"894","name":"TPC Craig Ranch","editions":1,"rf":-0.0252,"rf_se":0.0503},{"course":"510","name":"TPC Scottsdale (Stadium Course)","editions":5,"rf":-0.0258,"rf_se":0.0415},{"course":"008","name":"Trump National Doral - Blue Monster Course","editions":1,"rf":-0.026,"rf_se":0.0509},{"course":"921","name":"TPC Craig Ranch","editions":3,"rf":-0.0285,"rf_se":0.0433},{"course":"704","name":"Pete Dye Stadium Course","editions":5,"rf":-0.0307,"rf_se":0.0421},{"course":"656","name":"Plantation Course at Kapalua","editions":4,"rf":-0.0334,"rf_se":0.0431},{"course":"237","name":"TPC Potomac at Avenel Farm","editions":1,"rf":-0.0338,"rf_se":0.0503},{"course":"005","name":"Pebble Beach Golf Links","editions":5,"rf":-0.038,"rf_se":0.0418},{"course":"936","name":"Yokohama Country Club","editions":1,"rf":-0.0407,"rf_se":0.053},{"course":"919","name":"El Cardonal at Diamante","editions":1,"rf":-0.0408,"rf_se":0.0547},{"course":"902","name":"Congaree Golf Club","editions":2,"rf":-0.0432,"rf_se":0.0504},{"course":"765","name":"Port Royal Golf Course","editions":1,"rf":-0.0472,"rf_se":0.0505},{"course":"899","name":"The Summit Club","editions":1,"rf":-0.0482,"rf_se":0.051},{"course":"012","name":"Harbour Town Golf Links","editions":5,"rf":-0.052,"rf_se":0.0415},{"course":"978","name":"Vidanta Vallarta","editions":4,"rf":-0.0551,"rf_se":0.042},{"course":"897","name":"Memorial Park Golf Course","editions":5,"rf":-0.0592,"rf_se":0.0413},{"course":"770","name":"TPC San Antonio - The Oaks Course","editions":5,"rf":-0.0612,"rf_se":0.0412},{"course":"776","name":"Sea Island Golf Club - Seaside Course","editions":6,"rf":-0.0673,"rf_se":0.0416},{"course":"244","name":"Puntacana Resort & Club (Corales Golf Course)","editions":1,"rf":-0.0674,"rf_se":0.0515},{"course":"734","name":"PGA National Resort (The Champion)","editions":2,"rf":-0.0723,"rf_se":0.0459},{"course":"012","name":"Harbour Town Golf Links","editions":1,"rf":null,"rf_se":null},{"course":"021","name":"Colonial Country Club","editions":2,"rf":null,"rf_se":null},{"course":"232","name":"Albany","editions":0,"rf":null,"rf_se":null},{"course":"500","name":"The Riviera Country Club","editions":1,"rf":null,"rf_se":null},{"course":"704","name":"Pete Dye Stadium Course","editions":2,"rf":null,"rf_se":null},{"course":"897","name":"Memorial Park Golf Course","editions":2,"rf":null,"rf_se":null},{"course":"902","name":"Congaree Golf Club","editions":0,"rf":null,"rf_se":null},{"course":"919","name":"El Cardonal at Diamante","editions":0,"rf":null,"rf_se":null},{"course":"925","name":"Dunes Golf and Beach Club","editions":2,"rf":null,"rf_se":null},{"course":"930","name":"Black Desert Resort","editions":1,"rf":null,"rf_se":null},{"course":"936","name":"Yokohama Country Club","editions":0,"rf":null,"rf_se":null},{"course":"943","name":"Fazio Canyons Course - Omni Barton Creek Resort & Spa","editions":0,"rf":null,"rf_se":null},{"course":"978","name":"Vidanta Vallarta","editions":3,"rf":null,"rf_se":null}],"history":[{"course":"005","season":2022,"raw":-0.0018,"se":0.0223,"smoothed":0.0025},{"course":"005","season":2023,"raw":-0.0185,"se":0.0222,"smoothed":-0.0232},{"course":"005","season":2024,"raw":-0.0179,"se":0.026,"smoothed":-0.0303},{"course":"005","season":2025,"raw":-0.0664,"se":0.0214,"smoothed":-0.0642},{"course":"005","season":2026,"raw":-0.1051,"se":0.0219,"smoothed":-0.0936},{"course":"011","season":2021,"raw":0.0597,"se":0.0191,"smoothed":0.0626},{"course":"011","season":2022,"raw":0.0011,"se":0.0186,"smoothed":0.0147},{"course":"011","season":2023,"raw":0.0908,"se":0.0168,"smoothed":0.0879},{"course":"011","season":2024,"raw":0.0604,"se":0.0178,"smoothed":0.0625},{"course":"011","season":2025,"raw":0.1071,"se":0.0169,"smoothed":0.1009},{"course":"011","season":2026,"raw":0.1533,"se":0.0184,"smoothed":0.138},{"course":"021","season":2022,"raw":0.0064,"se":0.0187,"smoothed":0.0004},{"course":"021","season":2023,"raw":-0.01,"se":0.0171,"smoothed":-0.0087},{"course":"021","season":2024,"raw":-0.0581,"se":0.0148,"smoothed":-0.0526},{"course":"021","season":2025,"raw":-0.0673,"se":0.015,"smoothed":-0.0607},{"course":"021","season":2026,"raw":0.0334,"se":0.0156,"smoothed":0.0244},{"course":"023","season":2022,"raw":0.0772,"se":0.0175,"smoothed":0.0806},{"course":"023","season":2023,"raw":0.08,"se":0.0175,"smoothed":0.0798},{"course":"023","season":2024,"raw":0.065,"se":0.0206,"smoothed":0.0754},{"course":"023","season":2025,"raw":0.1553,"se":0.021,"smoothed":0.1429},{"course":"023","season":2026,"raw":0.159,"se":0.0217,"smoothed":0.1453},{"course":"513","season":2021,"raw":-0.0063,"se":0.0267,"smoothed":-0.0008},{"course":"513","season":2022,"raw":-0.006,"se":0.0213,"smoothed":-0.0024},{"course":"513","season":2023,"raw":0.0018,"se":0.0244,"smoothed":0.0027},{"course":"513","season":2024,"raw":0.0101,"se":0.0243,"smoothed":0.0092},{"course":"513","season":2025,"raw":0.088,"se":0.0258,"smoothed":0.0628},{"course":"513","season":2026,"raw":-0.0278,"se":0.0255,"smoothed":-0.0164},{"course":"897","season":2022,"raw":0.0009,"se":0.0178,"smoothed":-0.0109},{"course":"897","season":2023,"raw":-0.058,"se":0.0177,"smoothed":-0.0582},{"course":"897","season":2024,"raw":-0.0709,"se":0.0151,"smoothed":-0.0694},{"course":"897","season":2025,"raw":-0.1305,"se":0.0162,"smoothed":-0.1203},{"course":"897","season":2026,"raw":-0.0646,"se":0.0163,"smoothed":-0.0638}]},"players":[{"name":"Justin Thomas","seasons":6,"shots":2457,"total":0.566,"se":0.071,"nonbunker":0.446,"bunker":0.12},{"name":"Hideki Matsuyama","seasons":6,"shots":2622,"total":0.518,"se":0.07,"nonbunker":0.41,"bunker":0.108},{"name":"Scottie Scheffler","seasons":6,"shots":2396,"total":0.51,"se":0.071,"nonbunker":0.416,"bunker":0.094},{"name":"Sungjae Im","seasons":6,"shots":3276,"total":0.451,"se":0.064,"nonbunker":0.343,"bunker":0.108},{"name":"Stephan Jaeger","seasons":6,"shots":3130,"total":0.441,"se":0.065,"nonbunker":0.346,"bunker":0.095},{"name":"Aaron Baddeley","seasons":6,"shots":1738,"total":0.441,"se":0.081,"nonbunker":0.314,"bunker":0.127},{"name":"Mackenzie Hughes","seasons":6,"shots":3059,"total":0.414,"se":0.065,"nonbunker":0.39,"bunker":0.025},{"name":"Matt Jones","seasons":2,"shots":611,"total":0.403,"se":0.118,"nonbunker":0.321,"bunker":0.083},{"name":"Harry Hall","seasons":5,"shots":2464,"total":0.392,"se":0.071,"nonbunker":0.315,"bunker":0.078},{"name":"Cameron Smith","seasons":2,"shots":501,"total":0.384,"se":0.124,"nonbunker":0.292,"bunker":0.093},{"name":"Ben Griffin","seasons":5,"shots":2624,"total":0.382,"se":0.071,"nonbunker":0.273,"bunker":0.109},{"name":"Jonathan Byrd","seasons":6,"shots":1162,"total":0.376,"se":0.092,"nonbunker":0.302,"bunker":0.074},{"name":"Matt Kuchar","seasons":6,"shots":2350,"total":0.375,"se":0.072,"nonbunker":0.256,"bunker":0.119},{"name":"Si Woo Kim","seasons":6,"shots":3390,"total":0.37,"se":0.063,"nonbunker":0.271,"bunker":0.099},{"name":"Talor Gooch","seasons":2,"shots":519,"total":0.366,"se":0.124,"nonbunker":0.268,"bunker":0.098},{"name":"Tommy Fleetwood","seasons":6,"shots":2183,"total":0.365,"se":0.074,"nonbunker":0.27,"bunker":0.096},{"name":"Jason Day","seasons":6,"shots":2193,"total":0.353,"se":0.074,"nonbunker":0.272,"bunker":0.08},{"name":"Brendon Todd","seasons":6,"shots":2223,"total":0.352,"se":0.074,"nonbunker":0.276,"bunker":0.077},{"name":"Eric Cole","seasons":5,"shots":2991,"total":0.347,"se":0.067,"nonbunker":0.253,"bunker":0.094},{"name":"Patrick Reed","seasons":3,"shots":606,"total":0.335,"se":0.117,"nonbunker":0.257,"bunker":0.078},{"name":"Tony Finau","seasons":6,"shots":2767,"total":0.333,"se":0.068,"nonbunker":0.284,"bunker":0.049},{"name":"Matt Fitzpatrick","seasons":6,"shots":2343,"total":0.325,"se":0.072,"nonbunker":0.261,"bunker":0.064},{"name":"Wyndham Clark","seasons":6,"shots":2807,"total":0.324,"se":0.068,"nonbunker":0.244,"bunker":0.08},{"name":"Tyrrell Hatton","seasons":5,"shots":967,"total":0.324,"se":0.1,"nonbunker":0.253,"bunker":0.07},{"name":"Rory McIlroy","seasons":6,"shots":1936,"total":0.319,"se":0.077,"nonbunker":0.249,"bunker":0.07},{"name":"Russell Henley","seasons":6,"shots":2291,"total":0.318,"se":0.073,"nonbunker":0.239,"bunker":0.079},{"name":"Beau Hossler","seasons":6,"shots":3214,"total":0.312,"se":0.064,"nonbunker":0.232,"bunker":0.08},{"name":"Christiaan Bezuidenhout","seasons":6,"shots":2620,"total":0.309,"se":0.069,"nonbunker":0.194,"bunker":0.115},{"name":"Matt Wallace","seasons":6,"shots":2098,"total":0.307,"se":0.075,"nonbunker":0.253,"bunker":0.053},{"name":"Alex Noren","seasons":6,"shots":2176,"total":0.303,"se":0.074,"nonbunker":0.192,"bunker":0.111},{"name":"Patrick Cantlay","seasons":6,"shots":2252,"total":0.301,"se":0.073,"nonbunker":0.203,"bunker":0.098},{"name":"Robby Shelton","seasons":4,"shots":1462,"total":0.3,"se":0.088,"nonbunker":0.228,"bunker":0.072},{"name":"Webb Simpson","seasons":6,"shots":1850,"total":0.292,"se":0.079,"nonbunker":0.183,"bunker":0.109},{"name":"Byeong Hun An","seasons":5,"shots":2143,"total":0.281,"se":0.076,"nonbunker":0.226,"bunker":0.055},{"name":"Harris English","seasons":6,"shots":2681,"total":0.281,"se":0.068,"nonbunker":0.262,"bunker":0.019},{"name":"Bud Cauley","seasons":3,"shots":1401,"total":0.28,"se":0.089,"nonbunker":0.211,"bunker":0.069},{"name":"Danny Willett","seasons":6,"shots":1304,"total":0.277,"se":0.089,"nonbunker":0.226,"bunker":0.051},{"name":"Andrew Putnam","seasons":6,"shots":2920,"total":0.274,"se":0.066,"nonbunker":0.155,"bunker":0.119},{"name":"Pat Perez","seasons":2,"shots":597,"total":0.274,"se":0.119,"nonbunker":0.218,"bunker":0.055},{"name":"Taylor Montgomery","seasons":5,"shots":1653,"total":0.271,"se":0.083,"nonbunker":0.208,"bunker":0.063},{"name":"Brian Harman","seasons":6,"shots":2859,"total":0.27,"se":0.067,"nonbunker":0.185,"bunker":0.085},{"name":"Sahith Theegala","seasons":6,"shots":3332,"total":0.269,"se":0.064,"nonbunker":0.228,"bunker":0.041},{"name":"Chris Kirk","seasons":6,"shots":2655,"total":0.268,"se":0.069,"nonbunker":0.186,"bunker":0.082},{"name":"Mac Meissner","seasons":5,"shots":1703,"total":0.268,"se":0.082,"nonbunker":0.187,"bunker":0.081},{"name":"Andrew Novak","seasons":5,"shots":2871,"total":0.266,"se":0.067,"nonbunker":0.212,"bunker":0.054},{"name":"Jordan Spieth","seasons":6,"shots":2642,"total":0.266,"se":0.069,"nonbunker":0.179,"bunker":0.086},{"name":"S.Y. Noh","seasons":5,"shots":990,"total":0.26,"se":0.099,"nonbunker":0.212,"bunker":0.047},{"name":"Seamus Power","seasons":6,"shots":2718,"total":0.259,"se":0.068,"nonbunker":0.2,"bunker":0.059},{"name":"Chan Kim","seasons":4,"shots":1347,"total":0.259,"se":0.09,"nonbunker":0.21,"bunker":0.049},{"name":"Nick Taylor","seasons":6,"shots":3056,"total":0.249,"se":0.066,"nonbunker":0.177,"bunker":0.072},{"name":"Keegan Bradley","seasons":6,"shots":2628,"total":0.249,"se":0.069,"nonbunker":0.232,"bunker":0.017},{"name":"Min Woo Lee","seasons":6,"shots":1710,"total":0.245,"se":0.082,"nonbunker":0.169,"bunker":0.076},{"name":"Matthias Schwab","seasons":4,"shots":1077,"total":0.242,"se":0.099,"nonbunker":0.196,"bunker":0.046},{"name":"Patton Kizzire","seasons":6,"shots":2903,"total":0.239,"se":0.066,"nonbunker":0.21,"bunker":0.029},{"name":"Takumi Kanaya","seasons":4,"shots":1157,"total":0.238,"se":0.096,"nonbunker":0.187,"bunker":0.051},{"name":"Vince Whaley","seasons":6,"shots":2854,"total":0.229,"se":0.067,"nonbunker":0.207,"bunker":0.022},{"name":"Xander Schauffele","seasons":6,"shots":2260,"total":0.225,"se":0.073,"nonbunker":0.14,"bunker":0.084},{"name":"Peter Malnati","seasons":6,"shots":3210,"total":0.224,"se":0.064,"nonbunker":0.16,"bunker":0.064},{"name":"Maverick McNealy","seasons":6,"shots":3006,"total":0.221,"se":0.066,"nonbunker":0.136,"bunker":0.085},{"name":"Joseph Bramlett","seasons":5,"shots":2042,"total":0.218,"se":0.076,"nonbunker":0.179,"bunker":0.039},{"name":"Ludvig Aberg","seasons":5,"shots":1656,"total":0.215,"se":0.083,"nonbunker":0.172,"bunker":0.044},{"name":"Cameron Young","seasons":5,"shots":2819,"total":0.215,"se":0.068,"nonbunker":0.199,"bunker":0.016},{"name":"Rory Sabbatini","seasons":4,"shots":780,"total":0.212,"se":0.109,"nonbunker":0.167,"bunker":0.045},{"name":"Brandt Snedeker","seasons":6,"shots":1974,"total":0.212,"se":0.077,"nonbunker":0.18,"bunker":0.032},{"name":"Luke Donald","seasons":5,"shots":891,"total":0.211,"se":0.102,"nonbunker":0.15,"bunker":0.061},{"name":"Paul Peterson","seasons":3,"shots":701,"total":0.209,"se":0.112,"nonbunker":0.169,"bunker":0.041},{"name":"Wesley Bryan","seasons":4,"shots":908,"total":0.209,"se":0.102,"nonbunker":0.167,"bunker":0.042},{"name":"Tom Kim","seasons":5,"shots":2333,"total":0.204,"se":0.073,"nonbunker":0.175,"bunker":0.029},{"name":"C.T. Pan","seasons":6,"shots":1527,"total":0.204,"se":0.085,"nonbunker":0.132,"bunker":0.072},{"name":"Davis Thompson","seasons":6,"shots":2517,"total":0.201,"se":0.071,"nonbunker":0.148,"bunker":0.053},{"name":"Jacob Bridgeman","seasons":5,"shots":1961,"total":0.201,"se":0.079,"nonbunker":0.168,"bunker":0.033},{"name":"Chandler Phillips","seasons":4,"shots":1862,"total":0.199,"se":0.081,"nonbunker":0.158,"bunker":0.041},{"name":"Kevin Roy","seasons":4,"shots":1545,"total":0.195,"se":0.086,"nonbunker":0.138,"bunker":0.057},{"name":"Harold Varner III","seasons":2,"shots":574,"total":0.194,"se":0.12,"nonbunker":0.125,"bunker":0.069},{"name":"Adam Scott","seasons":6,"shots":2196,"total":0.194,"se":0.074,"nonbunker":0.117,"bunker":0.077},{"name":"K.H. Lee","seasons":6,"shots":2158,"total":0.193,"se":0.075,"nonbunker":0.157,"bunker":0.037},{"name":"Taylor Moore","seasons":5,"shots":2964,"total":0.193,"se":0.067,"nonbunker":0.176,"bunker":0.017},{"name":"David Lipsky","seasons":6,"shots":2762,"total":0.191,"se":0.068,"nonbunker":0.156,"bunker":0.035},{"name":"Robert MacIntyre","seasons":5,"shots":1742,"total":0.191,"se":0.082,"nonbunker":0.133,"bunker":0.058},{"name":"Aaron Wise","seasons":5,"shots":1376,"total":0.19,"se":0.087,"nonbunker":0.171,"bunker":0.019},{"name":"Sam Stevens","seasons":5,"shots":2531,"total":0.189,"se":0.071,"nonbunker":0.144,"bunker":0.046},{"name":"Adrien Dumont de Chassart","seasons":3,"shots":1079,"total":0.189,"se":0.098,"nonbunker":0.174,"bunker":0.015},{"name":"Denny McCarthy","seasons":6,"shots":3268,"total":0.186,"se":0.064,"nonbunker":0.15,"bunker":0.037},{"name":"Martin Laird","seasons":6,"shots":1796,"total":0.185,"se":0.08,"nonbunker":0.13,"bunker":0.056},{"name":"Jon Rahm","seasons":4,"shots":836,"total":0.184,"se":0.106,"nonbunker":0.151,"bunker":0.033},{"name":"Ryan Gerard","seasons":3,"shots":1767,"total":0.182,"se":0.083,"nonbunker":0.152,"bunker":0.031},{"name":"Ricky Castillo","seasons":3,"shots":1169,"total":0.182,"se":0.096,"nonbunker":0.154,"bunker":0.028},{"name":"Bill Haas","seasons":6,"shots":1146,"total":0.182,"se":0.094,"nonbunker":0.167,"bunker":0.015},{"name":"Max Homa","seasons":6,"shots":2819,"total":0.18,"se":0.068,"nonbunker":0.126,"bunker":0.053},{"name":"Cam Davis","seasons":6,"shots":2954,"total":0.178,"se":0.066,"nonbunker":0.135,"bunker":0.044},{"name":"Michael Kim","seasons":6,"shots":2511,"total":0.178,"se":0.071,"nonbunker":0.127,"bunker":0.051},{"name":"Scott Piercy","seasons":6,"shots":1860,"total":0.176,"se":0.079,"nonbunker":0.166,"bunker":0.009},{"name":"Zac Blair","seasons":4,"shots":1676,"total":0.174,"se":0.082,"nonbunker":0.112,"bunker":0.062},{"name":"Doug Ghim","seasons":6,"shots":2688,"total":0.174,"se":0.068,"nonbunker":0.128,"bunker":0.046},{"name":"Camilo Villegas","seasons":6,"shots":1861,"total":0.174,"se":0.078,"nonbunker":0.142,"bunker":0.031},{"name":"S.H. Kim","seasons":5,"shots":1926,"total":0.173,"se":0.08,"nonbunker":0.1,"bunker":0.073},{"name":"Adam Svensson","seasons":5,"shots":3093,"total":0.171,"se":0.066,"nonbunker":0.087,"bunker":0.083},{"name":"Billy Horschel","seasons":6,"shots":2309,"total":0.17,"se":0.073,"nonbunker":0.145,"bunker":0.026},{"name":"J.J. Spaun","seasons":6,"shots":2910,"total":0.167,"se":0.067,"nonbunker":0.123,"bunker":0.044},{"name":"Keith Mitchell","seasons":6,"shots":3108,"total":0.165,"se":0.065,"nonbunker":0.116,"bunker":0.049},{"name":"Nick Dunlap","seasons":3,"shots":1577,"total":0.164,"se":0.085,"nonbunker":0.146,"bunker":0.018},{"name":"Aaron Rai","seasons":6,"shots":2357,"total":0.164,"se":0.072,"nonbunker":0.152,"bunker":0.012},{"name":"Michael Thompson","seasons":4,"shots":1102,"total":0.161,"se":0.097,"nonbunker":0.097,"bunker":0.064},{"name":"Shane Lowry","seasons":6,"shots":1892,"total":0.16,"se":0.078,"nonbunker":0.075,"bunker":0.085},{"name":"Nate Lashley","seasons":5,"shots":2002,"total":0.155,"se":0.077,"nonbunker":0.148,"bunker":0.007},{"name":"Roger Sloan","seasons":6,"shots":1254,"total":0.153,"se":0.091,"nonbunker":0.135,"bunker":0.018},{"name":"William McGirt","seasons":6,"shots":844,"total":0.153,"se":0.104,"nonbunker":0.088,"bunker":0.065},{"name":"Gordon Sargent","seasons":3,"shots":760,"total":0.153,"se":0.109,"nonbunker":0.114,"bunker":0.039},{"name":"Robert Streb","seasons":6,"shots":1547,"total":0.152,"se":0.085,"nonbunker":0.159,"bunker":-0.007},{"name":"Ryo Hisatsune","seasons":4,"shots":1707,"total":0.152,"se":0.083,"nonbunker":0.098,"bunker":0.054},{"name":"Daniel Berger","seasons":5,"shots":1707,"total":0.151,"se":0.082,"nonbunker":0.153,"bunker":-0.002},{"name":"Zach Bauchou","seasons":2,"shots":690,"total":0.149,"se":0.116,"nonbunker":0.149,"bunker":-0.001},{"name":"Anirban Lahiri","seasons":2,"shots":688,"total":0.148,"se":0.113,"nonbunker":0.122,"bunker":0.025},{"name":"Hayden Springer","seasons":4,"shots":1408,"total":0.147,"se":0.088,"nonbunker":0.09,"bunker":0.057},{"name":"Jesper Svensson","seasons":2,"shots":1139,"total":0.147,"se":0.096,"nonbunker":0.152,"bunker":-0.005},{"name":"Joaquin Niemann","seasons":2,"shots":591,"total":0.145,"se":0.119,"nonbunker":0.108,"bunker":0.037},{"name":"J.T. Poston","seasons":6,"shots":3048,"total":0.144,"se":0.066,"nonbunker":0.119,"bunker":0.025},{"name":"Kurt Kitayama","seasons":5,"shots":2156,"total":0.144,"se":0.074,"nonbunker":0.086,"bunker":0.058},{"name":"Thorbjørn Olesen","seasons":3,"shots":1012,"total":0.143,"se":0.099,"nonbunker":0.124,"bunker":0.019},{"name":"Danny Walker","seasons":2,"shots":1065,"total":0.141,"se":0.099,"nonbunker":0.124,"bunker":0.017},{"name":"Mito Pereira","seasons":3,"shots":660,"total":0.137,"se":0.116,"nonbunker":0.115,"bunker":0.023},{"name":"David Skinns","seasons":4,"shots":1750,"total":0.135,"se":0.081,"nonbunker":0.089,"bunker":0.046},{"name":"Rickie Fowler","seasons":6,"shots":2662,"total":0.129,"se":0.069,"nonbunker":0.105,"bunker":0.024},{"name":"Troy Merritt","seasons":6,"shots":2071,"total":0.128,"se":0.076,"nonbunker":0.108,"bunker":0.02},{"name":"Marc Leishman","seasons":2,"shots":588,"total":0.127,"se":0.12,"nonbunker":0.078,"bunker":0.05},{"name":"Cameron Tringale","seasons":2,"shots":634,"total":0.127,"se":0.117,"nonbunker":0.103,"bunker":0.024},{"name":"John Huh","seasons":3,"shots":718,"total":0.126,"se":0.111,"nonbunker":0.099,"bunker":0.027},{"name":"David Lingmerth","seasons":5,"shots":876,"total":0.126,"se":0.104,"nonbunker":0.074,"bunker":0.052},{"name":"Sebastián Muñoz","seasons":3,"shots":712,"total":0.124,"se":0.112,"nonbunker":0.079,"bunker":0.045},{"name":"Brian Campbell","seasons":2,"shots":875,"total":0.123,"se":0.106,"nonbunker":0.126,"bunker":-0.002},{"name":"Brian Stuard","seasons":4,"shots":1122,"total":0.122,"se":0.096,"nonbunker":0.087,"bunker":0.035},{"name":"Tyson Alexander","seasons":2,"shots":1125,"total":0.121,"se":0.098,"nonbunker":0.086,"bunker":0.035},{"name":"Cameron Percy","seasons":3,"shots":758,"total":0.121,"se":0.108,"nonbunker":0.099,"bunker":0.022},{"name":"Mark Hubbard","seasons":6,"shots":3106,"total":0.118,"se":0.065,"nonbunker":0.073,"bunker":0.046},{"name":"Chris Gotterup","seasons":5,"shots":1992,"total":0.117,"se":0.077,"nonbunker":0.094,"bunker":0.023},{"name":"Tano Goya","seasons":1,"shots":501,"total":0.112,"se":0.127,"nonbunker":0.059,"bunker":0.054},{"name":"Michael Thorbjornsen","seasons":5,"shots":1324,"total":0.111,"se":0.089,"nonbunker":0.087,"bunker":0.024},{"name":"Collin Morikawa","seasons":6,"shots":2050,"total":0.111,"se":0.076,"nonbunker":0.069,"bunker":0.042},{"name":"Jimmy Walker","seasons":6,"shots":1079,"total":0.11,"se":0.097,"nonbunker":0.1,"bunker":0.01},{"name":"Jordan Smith","seasons":2,"shots":674,"total":0.108,"se":0.117,"nonbunker":0.08,"bunker":0.028},{"name":"Greyson Sigg","seasons":6,"shots":2162,"total":0.104,"se":0.075,"nonbunker":0.065,"bunker":0.04},{"name":"Alejandro Tosti","seasons":4,"shots":1540,"total":0.103,"se":0.085,"nonbunker":0.059,"bunker":0.044},{"name":"Jeffrey Kang","seasons":3,"shots":625,"total":0.103,"se":0.119,"nonbunker":0.074,"bunker":0.029},{"name":"Austin Cook","seasons":6,"shots":1400,"total":0.103,"se":0.087,"nonbunker":0.091,"bunker":0.011},{"name":"Kyle Westmoreland","seasons":4,"shots":578,"total":0.102,"se":0.119,"nonbunker":0.087,"bunker":0.015},{"name":"Frankie Capan III","seasons":3,"shots":634,"total":0.102,"se":0.117,"nonbunker":0.098,"bunker":0.004},{"name":"Brice Garnett","seasons":6,"shots":2358,"total":0.101,"se":0.072,"nonbunker":0.068,"bunker":0.033},{"name":"Max Greyserman","seasons":3,"shots":1721,"total":0.099,"se":0.083,"nonbunker":0.096,"bunker":0.003},{"name":"Noah Goodwin","seasons":2,"shots":503,"total":0.098,"se":0.126,"nonbunker":0.123,"bunker":-0.025},{"name":"Zach Johnson","seasons":6,"shots":1588,"total":0.096,"se":0.084,"nonbunker":0.073,"bunker":0.023},{"name":"Sam Burns","seasons":6,"shots":2735,"total":0.094,"se":0.068,"nonbunker":0.094,"bunker":0},{"name":"Nicolai Hojgaard","seasons":5,"shots":1333,"total":0.094,"se":0.089,"nonbunker":0.09,"bunker":0.004},{"name":"Kevin Tway","seasons":5,"shots":1898,"total":0.092,"se":0.078,"nonbunker":0.077,"bunker":0.016},{"name":"Patrick Rodgers","seasons":6,"shots":3484,"total":0.091,"se":0.062,"nonbunker":0.07,"bunker":0.022},{"name":"Lucas Glover","seasons":6,"shots":2857,"total":0.089,"se":0.067,"nonbunker":0.041,"bunker":0.048},{"name":"Trace Crowe","seasons":4,"shots":1010,"total":0.089,"se":0.099,"nonbunker":0.089,"bunker":0},{"name":"Ben Taylor","seasons":3,"shots":1222,"total":0.088,"se":0.093,"nonbunker":0.075,"bunker":0.012},{"name":"Jake Knapp","seasons":4,"shots":1546,"total":0.087,"se":0.086,"nonbunker":0.054,"bunker":0.033},{"name":"Harrison Endycott","seasons":3,"shots":947,"total":0.087,"se":0.101,"nonbunker":0.071,"bunker":0.016},{"name":"Ben Silverman","seasons":5,"shots":1441,"total":0.086,"se":0.087,"nonbunker":0.071,"bunker":0.015},{"name":"Will Zalatoris","seasons":6,"shots":1368,"total":0.085,"se":0.088,"nonbunker":0.071,"bunker":0.015},{"name":"Ryan Moore","seasons":5,"shots":1450,"total":0.085,"se":0.087,"nonbunker":0.069,"bunker":0.017},{"name":"Adam Hadwin","seasons":6,"shots":2533,"total":0.085,"se":0.07,"nonbunker":0.046,"bunker":0.039},{"name":"Matt McCarty","seasons":3,"shots":1284,"total":0.084,"se":0.093,"nonbunker":0.091,"bunker":-0.006},{"name":"Brooks Koepka","seasons":3,"shots":717,"total":0.084,"se":0.11,"nonbunker":0.068,"bunker":0.016},{"name":"John Parry","seasons":3,"shots":584,"total":0.084,"se":0.121,"nonbunker":0.019,"bunker":0.064},{"name":"Rasmus Neergaard-Petersen","seasons":2,"shots":529,"total":0.083,"se":0.124,"nonbunker":0.067,"bunker":0.016},{"name":"Jonas Blixt","seasons":3,"shots":645,"total":0.079,"se":0.115,"nonbunker":0.079,"bunker":0.001},{"name":"Alex Smalley","seasons":6,"shots":2789,"total":0.077,"se":0.068,"nonbunker":0.046,"bunker":0.031},{"name":"Steven Fisk","seasons":3,"shots":1097,"total":0.075,"se":0.098,"nonbunker":0.072,"bunker":0.002},{"name":"Adam Long","seasons":5,"shots":1661,"total":0.075,"se":0.084,"nonbunker":0.064,"bunker":0.01},{"name":"A.J. Ewart","seasons":3,"shots":619,"total":0.074,"se":0.119,"nonbunker":0.068,"bunker":0.006},{"name":"Dylan Wu","seasons":5,"shots":2176,"total":0.074,"se":0.074,"nonbunker":0.037,"bunker":0.037},{"name":"Dylan Frittelli","seasons":6,"shots":1544,"total":0.073,"se":0.085,"nonbunker":0.077,"bunker":-0.004},{"name":"Sean O'Hair","seasons":6,"shots":755,"total":0.072,"se":0.108,"nonbunker":0.046,"bunker":0.026},{"name":"Stewart Cink","seasons":4,"shots":1452,"total":0.071,"se":0.086,"nonbunker":0.057,"bunker":0.014},{"name":"Justin Rose","seasons":6,"shots":1795,"total":0.071,"se":0.08,"nonbunker":0.051,"bunker":0.02},{"name":"Zecheng Dou","seasons":3,"shots":1315,"total":0.066,"se":0.091,"nonbunker":0.095,"bunker":-0.029},{"name":"Lucas Herbert","seasons":3,"shots":741,"total":0.066,"se":0.11,"nonbunker":0.056,"bunker":0.01},{"name":"Scott Stallings","seasons":4,"shots":1449,"total":0.065,"se":0.087,"nonbunker":0.021,"bunker":0.044},{"name":"Garrick Higgo","seasons":6,"shots":2454,"total":0.064,"se":0.071,"nonbunker":0.088,"bunker":-0.024},{"name":"Jackson Koivun","seasons":3,"shots":500,"total":0.06,"se":0.123,"nonbunker":0.04,"bunker":0.02},{"name":"John VanDerLaan","seasons":2,"shots":536,"total":0.058,"se":0.125,"nonbunker":0.02,"bunker":0.038},{"name":"Sudarshan Yellamaraju","seasons":2,"shots":654,"total":0.056,"se":0.118,"nonbunker":0.016,"bunker":0.04},{"name":"Max McGreevy","seasons":5,"shots":2288,"total":0.056,"se":0.074,"nonbunker":0.034,"bunker":0.022},{"name":"Chad Ramey","seasons":5,"shots":2892,"total":0.056,"se":0.067,"nonbunker":0.086,"bunker":-0.03},{"name":"Kevin Streelman","seasons":6,"shots":2406,"total":0.056,"se":0.072,"nonbunker":0.033,"bunker":0.022},{"name":"J.B. Holmes","seasons":6,"shots":590,"total":0.053,"se":0.117,"nonbunker":0.025,"bunker":0.028},{"name":"Will Chandler","seasons":1,"shots":517,"total":0.053,"se":0.126,"nonbunker":0.037,"bunker":0.016},{"name":"Taylor Pendrith","seasons":6,"shots":2769,"total":0.052,"se":0.068,"nonbunker":0.019,"bunker":0.033},{"name":"Jackson Suber","seasons":4,"shots":1011,"total":0.048,"se":0.1,"nonbunker":0.048,"bunker":0},{"name":"Kristoffer Reitan","seasons":2,"shots":515,"total":0.046,"se":0.126,"nonbunker":0.015,"bunker":0.031},{"name":"Brandon Wu","seasons":4,"shots":1530,"total":0.046,"se":0.085,"nonbunker":0.025,"bunker":0.021},{"name":"Karl Vilips","seasons":2,"shots":896,"total":0.043,"se":0.104,"nonbunker":0.062,"bunker":-0.02},{"name":"Hank Lebioda","seasons":4,"shots":1496,"total":0.042,"se":0.086,"nonbunker":0.037,"bunker":0.005},{"name":"Rico Hoey","seasons":3,"shots":1781,"total":0.038,"se":0.082,"nonbunker":0.035,"bunker":0.003},{"name":"Martin Trainer","seasons":5,"shots":1417,"total":0.035,"se":0.087,"nonbunker":0.079,"bunker":-0.044},{"name":"Charley Hoffman","seasons":6,"shots":1977,"total":0.035,"se":0.077,"nonbunker":0.029,"bunker":0.005},{"name":"Grayson Murray","seasons":4,"shots":669,"total":0.035,"se":0.112,"nonbunker":0.004,"bunker":0.031},{"name":"Rasmus Hojgaard","seasons":4,"shots":930,"total":0.031,"se":0.102,"nonbunker":-0.001,"bunker":0.033},{"name":"Akshay Bhatia","seasons":5,"shots":2188,"total":0.031,"se":0.075,"nonbunker":-0.032,"bunker":0.062},{"name":"Kevin Kisner","seasons":6,"shots":1608,"total":0.029,"se":0.082,"nonbunker":0.038,"bunker":-0.009},{"name":"Jason Dufner","seasons":6,"shots":1112,"total":0.029,"se":0.095,"nonbunker":0.034,"bunker":-0.005},{"name":"Tom Hoge","seasons":6,"shots":3243,"total":0.027,"se":0.064,"nonbunker":0.009,"bunker":0.018},{"name":"Isaiah Salinda","seasons":3,"shots":763,"total":0.025,"se":0.109,"nonbunker":-0.003,"bunker":0.028},{"name":"Thomas Detry","seasons":3,"shots":1518,"total":0.024,"se":0.087,"nonbunker":-0.004,"bunker":0.028},{"name":"Kensei Hirata","seasons":3,"shots":587,"total":0.019,"se":0.121,"nonbunker":0.019,"bunker":0.001},{"name":"Jeremy Paul","seasons":2,"shots":721,"total":0.017,"se":0.111,"nonbunker":0.01,"bunker":0.007},{"name":"Erik Barnes","seasons":3,"shots":694,"total":0.016,"se":0.112,"nonbunker":0.029,"bunker":-0.012},{"name":"Richy Werenski","seasons":4,"shots":1355,"total":0.014,"se":0.09,"nonbunker":0.036,"bunker":-0.021},{"name":"Kevin Yu","seasons":5,"shots":2093,"total":0.01,"se":0.076,"nonbunker":-0.002,"bunker":0.012},{"name":"Brian Gay","seasons":3,"shots":658,"total":0.009,"se":0.114,"nonbunker":-0.002,"bunker":0.011},{"name":"Davis Riley","seasons":6,"shots":2816,"total":0.008,"se":0.068,"nonbunker":0.027,"bunker":-0.019},{"name":"Joe Highsmith","seasons":3,"shots":1663,"total":0.007,"se":0.084,"nonbunker":0.02,"bunker":-0.013},{"name":"Ryan Palmer","seasons":6,"shots":1804,"total":0.006,"se":0.079,"nonbunker":-0.031,"bunker":0.038},{"name":"Russell Knox","seasons":4,"shots":1230,"total":0.006,"se":0.092,"nonbunker":-0.006,"bunker":0.012},{"name":"Trey Mullinax","seasons":5,"shots":1734,"total":0.003,"se":0.081,"nonbunker":0.003,"bunker":-0.001},{"name":"Kevin Chappell","seasons":5,"shots":1047,"total":0.001,"se":0.096,"nonbunker":0.023,"bunker":-0.022},{"name":"Chez Reavie","seasons":6,"shots":1954,"total":-0.003,"se":0.077,"nonbunker":-0.006,"bunker":0.003},{"name":"Ryan Fox","seasons":4,"shots":1560,"total":-0.003,"se":0.085,"nonbunker":-0.024,"bunker":0.022},{"name":"Cody Gribble","seasons":4,"shots":616,"total":-0.008,"se":0.116,"nonbunker":-0.006,"bunker":-0.002},{"name":"Trevor Werbylo","seasons":2,"shots":559,"total":-0.009,"se":0.123,"nonbunker":-0.009,"bunker":0},{"name":"Carl Yuan","seasons":4,"shots":1161,"total":-0.009,"se":0.095,"nonbunker":-0.038,"bunker":0.029},{"name":"Justin Lower","seasons":5,"shots":2476,"total":-0.01,"se":0.071,"nonbunker":-0.01,"bunker":0},{"name":"John Pak","seasons":5,"shots":643,"total":-0.012,"se":0.115,"nonbunker":-0.001,"bunker":-0.011},{"name":"Marco Penge","seasons":3,"shots":581,"total":-0.02,"se":0.12,"nonbunker":0.054,"bunker":-0.074},{"name":"Adam Schenk","seasons":6,"shots":3149,"total":-0.022,"se":0.065,"nonbunker":-0.021,"bunker":-0.001},{"name":"Paul Haley II","seasons":2,"shots":538,"total":-0.022,"se":0.125,"nonbunker":-0.046,"bunker":0.024},{"name":"Luke List","seasons":6,"shots":2459,"total":-0.023,"se":0.071,"nonbunker":-0.03,"bunker":0.008},{"name":"Satoshi Kodaira","seasons":3,"shots":792,"total":-0.023,"se":0.106,"nonbunker":-0.018,"bunker":-0.005},{"name":"Corey Conners","seasons":6,"shots":2621,"total":-0.024,"se":0.07,"nonbunker":-0.038,"bunker":0.014},{"name":"Scott Harrington","seasons":2,"shots":652,"total":-0.025,"se":0.115,"nonbunker":-0.056,"bunker":0.032},{"name":"Pontus Nyholm","seasons":1,"shots":571,"total":-0.027,"se":0.122,"nonbunker":-0.011,"bunker":-0.016},{"name":"Harry Higgs","seasons":6,"shots":2221,"total":-0.027,"se":0.074,"nonbunker":-0.045,"bunker":0.017},{"name":"Joel Dahmen","seasons":6,"shots":2705,"total":-0.033,"se":0.069,"nonbunker":-0.031,"bunker":-0.002},{"name":"Sepp Straka","seasons":6,"shots":2689,"total":-0.034,"se":0.069,"nonbunker":0.029,"bunker":-0.063},{"name":"Callum Tarren","seasons":4,"shots":1556,"total":-0.036,"se":0.085,"nonbunker":-0.032,"bunker":-0.005},{"name":"Ben Kohles","seasons":5,"shots":1609,"total":-0.04,"se":0.083,"nonbunker":-0.036,"bunker":-0.004},{"name":"Erik van Rooyen","seasons":6,"shots":2351,"total":-0.041,"se":0.071,"nonbunker":-0.013,"bunker":-0.027},{"name":"Henrik Norlander","seasons":6,"shots":2175,"total":-0.041,"se":0.074,"nonbunker":-0.033,"bunker":-0.008},{"name":"Jimmy Stanger","seasons":2,"shots":719,"total":-0.042,"se":0.112,"nonbunker":-0.036,"bunker":-0.006},{"name":"Neal Shipley","seasons":3,"shots":817,"total":-0.043,"se":0.108,"nonbunker":-0.008,"bunker":-0.035},{"name":"Josh Teater","seasons":5,"shots":595,"total":-0.043,"se":0.117,"nonbunker":-0.059,"bunker":0.016},{"name":"Jhonattan Vegas","seasons":6,"shots":2057,"total":-0.044,"se":0.075,"nonbunker":-0.016,"bunker":-0.028},{"name":"Kramer Hickok","seasons":3,"shots":1292,"total":-0.05,"se":0.091,"nonbunker":-0.061,"bunker":0.011},{"name":"Sung Kang","seasons":5,"shots":970,"total":-0.05,"se":0.1,"nonbunker":-0.078,"bunker":0.027},{"name":"Sam Ryder","seasons":6,"shots":2833,"total":-0.055,"se":0.067,"nonbunker":-0.022,"bunker":-0.033},{"name":"Lee Hodges","seasons":6,"shots":2884,"total":-0.057,"se":0.067,"nonbunker":-0.036,"bunker":-0.021},{"name":"Bronson Burgoon","seasons":5,"shots":720,"total":-0.061,"se":0.108,"nonbunker":-0.047,"bunker":-0.015},{"name":"Anders Albertson","seasons":3,"shots":537,"total":-0.072,"se":0.121,"nonbunker":-0.075,"bunker":0.003},{"name":"Viktor Hovland","seasons":6,"shots":2263,"total":-0.074,"se":0.073,"nonbunker":-0.036,"bunker":-0.038},{"name":"Christo Lamprecht","seasons":3,"shots":586,"total":-0.075,"se":0.12,"nonbunker":-0.092,"bunker":0.016},{"name":"Cristobal Del Solar","seasons":3,"shots":539,"total":-0.075,"se":0.123,"nonbunker":-0.062,"bunker":-0.014},{"name":"Quade Cummins","seasons":5,"shots":652,"total":-0.082,"se":0.116,"nonbunker":-0.085,"bunker":0.004},{"name":"Brendan Steele","seasons":3,"shots":641,"total":-0.082,"se":0.116,"nonbunker":-0.07,"bunker":-0.012},{"name":"Patrick Fishburn","seasons":3,"shots":1395,"total":-0.084,"se":0.088,"nonbunker":-0.031,"bunker":-0.053},{"name":"Francesco Molinari","seasons":6,"shots":1101,"total":-0.091,"se":0.095,"nonbunker":-0.047,"bunker":-0.044},{"name":"Matthew NeSmith","seasons":5,"shots":1962,"total":-0.091,"se":0.078,"nonbunker":-0.088,"bunker":-0.003},{"name":"Jason Kokrak","seasons":2,"shots":526,"total":-0.092,"se":0.123,"nonbunker":-0.101,"bunker":0.009},{"name":"Nico Echavarria","seasons":4,"shots":2041,"total":-0.092,"se":0.077,"nonbunker":-0.096,"bunker":0.003},{"name":"James Hahn","seasons":6,"shots":1634,"total":-0.097,"se":0.082,"nonbunker":-0.102,"bunker":0.005},{"name":"Brandon Hagy","seasons":3,"shots":718,"total":-0.101,"se":0.112,"nonbunker":-0.112,"bunker":0.011},{"name":"Lanto Griffin","seasons":6,"shots":2278,"total":-0.105,"se":0.073,"nonbunker":-0.129,"bunker":0.024},{"name":"Pierceson Coody","seasons":4,"shots":1691,"total":-0.108,"se":0.083,"nonbunker":-0.07,"bunker":-0.038},{"name":"Ryan Armour","seasons":5,"shots":862,"total":-0.112,"se":0.104,"nonbunker":-0.107,"bunker":-0.005},{"name":"Sami Valimaki","seasons":3,"shots":1218,"total":-0.115,"se":0.093,"nonbunker":-0.065,"bunker":-0.05},{"name":"Tyler Duncan","seasons":6,"shots":2075,"total":-0.115,"se":0.075,"nonbunker":-0.111,"bunker":-0.004},{"name":"Vincent Norrman","seasons":3,"shots":988,"total":-0.117,"se":0.099,"nonbunker":-0.04,"bunker":-0.077},{"name":"Ben Martin","seasons":6,"shots":1906,"total":-0.117,"se":0.077,"nonbunker":-0.099,"bunker":-0.018},{"name":"Gary Woodland","seasons":6,"shots":2514,"total":-0.128,"se":0.07,"nonbunker":-0.058,"bunker":-0.07},{"name":"Victor Perez","seasons":5,"shots":1000,"total":-0.128,"se":0.099,"nonbunker":-0.052,"bunker":-0.076},{"name":"Abraham Ancer","seasons":2,"shots":533,"total":-0.128,"se":0.123,"nonbunker":-0.121,"bunker":-0.008},{"name":"Matti Schmid","seasons":5,"shots":1862,"total":-0.129,"se":0.079,"nonbunker":-0.117,"bunker":-0.012},{"name":"Austin Eckroat","seasons":6,"shots":2405,"total":-0.13,"se":0.072,"nonbunker":-0.095,"bunker":-0.035},{"name":"John Keefer","seasons":3,"shots":648,"total":-0.131,"se":0.117,"nonbunker":-0.108,"bunker":-0.023},{"name":"William Mouw","seasons":3,"shots":945,"total":-0.142,"se":0.103,"nonbunker":-0.101,"bunker":-0.04},{"name":"David Ford","seasons":4,"shots":615,"total":-0.144,"se":0.116,"nonbunker":-0.101,"bunker":-0.043},{"name":"Michael Gligic","seasons":4,"shots":1079,"total":-0.146,"se":0.096,"nonbunker":-0.081,"bunker":-0.065},{"name":"Carlos Ortiz","seasons":2,"shots":579,"total":-0.148,"se":0.12,"nonbunker":-0.098,"bunker":-0.049},{"name":"Scott Gutschewski","seasons":4,"shots":671,"total":-0.15,"se":0.113,"nonbunker":-0.124,"bunker":-0.027},{"name":"Scott Brown","seasons":3,"shots":562,"total":-0.153,"se":0.118,"nonbunker":-0.126,"bunker":-0.027},{"name":"Emiliano Grillo","seasons":6,"shots":3031,"total":-0.161,"se":0.066,"nonbunker":-0.162,"bunker":0.001},{"name":"Austin Smotherman","seasons":4,"shots":1941,"total":-0.163,"se":0.079,"nonbunker":-0.1,"bunker":-0.062},{"name":"Andrew Landry","seasons":5,"shots":909,"total":-0.172,"se":0.103,"nonbunker":-0.072,"bunker":-0.1},{"name":"Luke Clanton","seasons":3,"shots":1021,"total":-0.176,"se":0.099,"nonbunker":-0.141,"bunker":-0.035},{"name":"Nick Hardy","seasons":5,"shots":2213,"total":-0.181,"se":0.074,"nonbunker":-0.134,"bunker":-0.047},{"name":"Nick Watney","seasons":5,"shots":1260,"total":-0.182,"se":0.091,"nonbunker":-0.125,"bunker":-0.057},{"name":"MJ Daffue","seasons":5,"shots":935,"total":-0.187,"se":0.103,"nonbunker":-0.153,"bunker":-0.034},{"name":"Doc Redman","seasons":4,"shots":1182,"total":-0.189,"se":0.094,"nonbunker":-0.169,"bunker":-0.021},{"name":"Will Gordon","seasons":5,"shots":1734,"total":-0.191,"se":0.081,"nonbunker":-0.186,"bunker":-0.005},{"name":"Tommy Gainey","seasons":5,"shots":506,"total":-0.193,"se":0.122,"nonbunker":-0.18,"bunker":-0.013},{"name":"Carson Young","seasons":4,"shots":1754,"total":-0.193,"se":0.081,"nonbunker":-0.148,"bunker":-0.045},{"name":"Rafael Campos","seasons":5,"shots":1581,"total":-0.194,"se":0.084,"nonbunker":-0.175,"bunker":-0.019},{"name":"Trevor Cone","seasons":2,"shots":872,"total":-0.195,"se":0.105,"nonbunker":-0.155,"bunker":-0.04},{"name":"Kris Ventura","seasons":5,"shots":1228,"total":-0.2,"se":0.092,"nonbunker":-0.169,"bunker":-0.031},{"name":"Danny Lee","seasons":3,"shots":619,"total":-0.212,"se":0.117,"nonbunker":-0.194,"bunker":-0.018},{"name":"Kelly Kraft","seasons":3,"shots":1272,"total":-0.218,"se":0.092,"nonbunker":-0.189,"bunker":-0.029},{"name":"Thomas Rosenmueller","seasons":2,"shots":520,"total":-0.22,"se":0.123,"nonbunker":-0.167,"bunker":-0.053},{"name":"Hayden Buckley","seasons":4,"shots":1883,"total":-0.238,"se":0.079,"nonbunker":-0.198,"bunker":-0.041},{"name":"Michael Brennan","seasons":3,"shots":678,"total":-0.239,"se":0.115,"nonbunker":-0.172,"bunker":-0.066},{"name":"Justin Suh","seasons":4,"shots":1211,"total":-0.239,"se":0.095,"nonbunker":-0.203,"bunker":-0.035},{"name":"Matthieu Pavon","seasons":3,"shots":1449,"total":-0.239,"se":0.088,"nonbunker":-0.156,"bunker":-0.083},{"name":"Chesson Hadley","seasons":5,"shots":1872,"total":-0.251,"se":0.079,"nonbunker":-0.234,"bunker":-0.017},{"name":"Haotong Li","seasons":3,"shots":583,"total":-0.254,"se":0.121,"nonbunker":-0.225,"bunker":-0.03},{"name":"Aldrich Potgieter","seasons":3,"shots":1000,"total":-0.271,"se":0.1,"nonbunker":-0.222,"bunker":-0.048},{"name":"Jim Herman","seasons":5,"shots":956,"total":-0.279,"se":0.1,"nonbunker":-0.171,"bunker":-0.109},{"name":"Kyle Stanley","seasons":5,"shots":605,"total":-0.288,"se":0.116,"nonbunker":-0.223,"bunker":-0.065},{"name":"Cameron Champ","seasons":6,"shots":1896,"total":-0.304,"se":0.078,"nonbunker":-0.219,"bunker":-0.086},{"name":"Chandler Blanchet","seasons":2,"shots":622,"total":-0.358,"se":0.12,"nonbunker":-0.291,"bunker":-0.067},{"name":"Ryan Brehm","seasons":6,"shots":1758,"total":-0.364,"se":0.08,"nonbunker":-0.334,"bunker":-0.029},{"name":"Hudson Swafford","seasons":2,"shots":531,"total":-0.435,"se":0.122,"nonbunker":-0.354,"bunker":-0.082},{"name":"Brandon Matthews","seasons":3,"shots":507,"total":-0.503,"se":0.124,"nonbunker":-0.356,"bunker":-0.147},{"name":"Paul Barjon","seasons":3,"shots":1059,"total":-0.515,"se":0.098,"nonbunker":-0.389,"bunker":-0.126}]}</script>
+<script>
+var D = JSON.parse(document.getElementById('data').textContent);
+var NS = 'http://www.w3.org/2000/svg';
+function el(parent, tag, attrs, text) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+function sg(v, d) { d = d == null ? 2 : d; var s = Math.abs(v).toFixed(d); return (+s === 0 ? '' : v > 0 ? '+' : '−') + s; }
+function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function num(v, d) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(d == null ? 2 : d); }
+var LIECOL = { 'Fairway': 'var(--soft)', 'Intermediate': 'var(--line)', 'Primary rough': 'var(--firm)', 'Bunker': 'var(--sand)', 'Other': 'var(--pin)' };
+var LIENAME = { 'Fairway': 'Fairway', 'Intermediate': 'Intermediate', 'Primary rough': 'Rough', 'Bunker': 'Bunker', 'Other': 'Other' };
+var RAMP = ['#3E3789', '#3559A6', '#2E86B4', '#27A794', '#54B96E', '#98C654', '#E6C452', '#E48B3E', '#D04E34'];
+var EP_LO = 1.0, EP_HI = 2.2;
+function rampRGB(v) {
+  var t = Math.max(0, Math.min(1, (v - EP_LO) / (EP_HI - EP_LO))) * (RAMP.length - 1);
+  var i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i;
+  var a = RAMP[i], b = RAMP[i + 1], h = function (c, k) { return parseInt(c.substr(1 + 2 * k, 2), 16); };
+  return [0, 1, 2].map(function (k) { return Math.round(h(a, k) * (1 - f) + h(b, k) * f); });
+}
+function rampCss(v) { var c = rampRGB(v); return 'rgb(' + c.join(',') + ')'; }
+var X = D.example, SHOTS = X.shots;
+var HARMAN = SHOTS.findIndex(function (s) { return s.player === 'Brian Harman'; });
+</script>
+
+<!-- step 3: lie curves -->
+<script>
+(function () {
+  var svg = document.getElementById('liecurves'), W = 700, H = 330, L = 56, R = 18, T = 26, B = 46;
+  var xs = function (d) { return L + (Math.log(d) - Math.log(2)) / (Math.log(50) - Math.log(2)) * (W - L - R); };
+  var lo = 1.6, hi = 3.1;
+  var ys = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+  [1.6, 1.8, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0].forEach(function (v) {
+    el(svg, 'line', { x1: L, x2: W - R, y1: ys(v), y2: ys(v), stroke: 'var(--rule-soft)' });
+    el(svg, 'text', { x: L - 8, y: ys(v) + 4, 'text-anchor': 'end' }, v.toFixed(1));
+  });
+  [2, 3, 5, 10, 15, 20, 30, 50].forEach(function (d) {
+    el(svg, 'text', { x: xs(d), y: H - B + 18, 'text-anchor': 'middle' }, d);
+  });
+  el(svg, 'text', { x: W - R, y: H - 6, 'text-anchor': 'end', class: 't' }, 'distance to the hole, metres');
+  el(svg, 'text', { x: L, y: T - 10, class: 't' }, 'Expected strokes to hole out');
+  var key = document.getElementById('liekey');
+  Object.keys(LIECOL).forEach(function (lie) {
+    var pts = D.curves.filter(function (c) { return c.lie === lie; });
+    el(svg, 'path', { d: pts.map(function (p, i) { return (i ? 'L' : 'M') + xs(p.d).toFixed(1) + ',' + ys(p.E).toFixed(1); }).join(''),
+      fill: 'none', stroke: LIECOL[lie], 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    key.insertAdjacentHTML('beforeend', '<span><i style="background:' + LIECOL[lie] + '"></i>' + LIENAME[lie] + '</span>');
+  });
+  var h = SHOTS[HARMAN];
+  el(svg, 'circle', { cx: xs(h.d_pin), cy: ys(h.E), r: 5, fill: 'var(--paper)', stroke: 'var(--ink)', 'stroke-width': 2 });
+  el(svg, 'text', { x: xs(h.d_pin) - 8, y: ys(h.E) - 12, class: 'k', 'text-anchor': 'end' }, 'Harman, 2.38');
+  // the table: lie by distance
+  var DS = [5, 10, 20, 30, 50];
+  var at = function (lie, d) { var p = D.curves.find(function (c) { return c.lie === lie && c.d === d; }); return p ? p.E.toFixed(2) : '–'; };
+  var share = {}; D.courses.decomposition.forEach(function (r) { if (r.n_shots) share[r.lie] = r.n_shots; });
+  var tot = Object.values(share).reduce(function (a, b) { return a + b; }, 0);
+  document.getElementById('lietab').innerHTML = '<thead><tr><th>Lie</th><th>Shots</th>' + DS.map(function (d) { return '<th>' + d + ' m</th>'; }).join('') + '</tr></thead><tbody>' +
+    Object.keys(LIECOL).map(function (lie) {
+      return '<tr><td>' + LIENAME[lie] + '</td><td class="n">' + Math.round(100 * share[lie] / tot) + '%</td>' + DS.map(function (d) { return '<td class="n">' + at(lie, d) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+})();
+</script>
+
+<!-- step 4: effects and the example's waterfall -->
+<script>
+(function () {
+  var host = document.getElementById('effects');
+  var P = [
+    { k: 'gth', t: 'Green between the edge and the hole', u: 'metres' },
+    { k: 'slope_along', t: 'Slope at the hole', u: '% fall, + away from the player' },
+    { k: 'elev_bank', t: 'Bank rise', u: 'metres, ball to edge' },
+    { k: 'elev_green', t: 'Green rise', u: 'metres, edge to hole' },
+    { k: 'stance_up', t: 'Stance, along the line', u: '% slope, + uphill' },
+    { k: 'stance_side', t: 'Stance, across the line', u: '% slope' }
+  ];
+  var W = 220, H = 150, L = 36, R = 10, T = 10, B = 22, lo = -0.12, hi = 0.36;
+  P.forEach(function (p) {
+    var fig = document.createElement('figure'); host.appendChild(fig);
+    var svg = el(fig, 'svg', { class: 'plot', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': p.t });
+    var rows = D.effects.filter(function (e) { return e.input === p.k; });
+    var xmin = Math.min.apply(null, rows.map(function (r) { return r.x; })), xmax = Math.max.apply(null, rows.map(function (r) { return r.x; }));
+    var xs = function (x) { return L + (x - xmin) / (xmax - xmin) * (W - L - R); };
+    var ys = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+    [-0.1, 0, 0.1, 0.2, 0.3].forEach(function (v) {
+      el(svg, 'line', { x1: L, x2: W - R, y1: ys(v), y2: ys(v), stroke: v === 0 ? 'var(--ink-3)' : 'var(--rule-soft)' });
+      el(svg, 'text', { x: L - 5, y: ys(v) + 4, 'text-anchor': 'end', style: 'font-size:11.5px' }, v === 0 ? '0' : sg(v, 1));
+    });
+    [xmin, (xmin + xmax) / 2, xmax].forEach(function (x, i) {
+      el(svg, 'text', { x: xs(x), y: H - B + 16, 'text-anchor': i === 0 ? 'start' : i === 2 ? 'end' : 'middle', style: 'font-size:11.5px' },
+        Math.abs(xmax - xmin) > 8 ? Math.round(x) : x.toFixed(1));
+    });
+    ['Fairway', 'Bunker'].forEach(function (lie) {
+      var r = rows.filter(function (e) { return e.lie === lie; });
+      if (!r.length) return;
+      el(svg, 'path', { d: r.map(function (e, i) { return (i ? 'L' : 'M') + xs(e.x).toFixed(1) + ',' + ys(e.effect).toFixed(1); }).join(''),
+        fill: 'none', stroke: lie === 'Bunker' ? 'var(--sand)' : 'var(--accent)', 'stroke-width': 2.2, 'stroke-dasharray': lie === 'Bunker' ? '5 3' : '' });
+    });
+    var cap = document.createElement('figcaption'); cap.innerHTML = '<b>' + p.t + '</b><br>' + p.u; fig.appendChild(cap);
+  });
+
+  // Harman's value, one block of inputs at a time
+  var svg = document.getElementById('waterfall'), S = X.steps, W2 = 700, L2 = 260, R2 = 60, T2 = 10, rowH = 37;
+  var lo2 = 2.25, hi2 = 2.45;
+  var xs2 = function (v) { return L2 + (v - lo2) / (hi2 - lo2) * (W2 - L2 - R2); };
+  [2.25, 2.3, 2.35, 2.4, 2.45].forEach(function (v) {
+    el(svg, 'line', { x1: xs2(v), x2: xs2(v), y1: T2, y2: T2 + rowH * S.length, stroke: 'var(--rule-soft)' });
+    el(svg, 'text', { x: xs2(v), y: T2 + rowH * S.length + 16, 'text-anchor': 'middle' }, v.toFixed(2));
+  });
+  S.forEach(function (s, i) {
+    var y = T2 + i * rowH + rowH / 2, prev = i ? S[i - 1].value : null;
+    el(svg, 'text', { x: L2 - 14, y: y + 4, 'text-anchor': 'end', class: i ? 't' : 'k' }, (i ? '+ ' : '') + s.step);
+    if (i === 0) {
+      el(svg, 'line', { x1: xs2(s.value), x2: xs2(s.value), y1: y - 11, y2: y + 11, stroke: 'var(--ink)', 'stroke-width': 3 });
+    } else {
+      var a = Math.min(prev, s.value), b = Math.max(prev, s.value), up = s.value > prev;
+      el(svg, 'rect', { x: xs2(a), y: y - 9, width: Math.max(2, xs2(b) - xs2(a)), height: 18, fill: up ? 'var(--pin)' : 'var(--accent)', opacity: 0.85 });
+      el(svg, 'line', { x1: xs2(prev), x2: xs2(prev), y1: y - rowH + 9, y2: y + 9, stroke: 'var(--ink-3)', 'stroke-dasharray': '2 2' });
+      el(svg, 'text', { x: xs2(b) + 6, y: y + 4 }, sg(s.value - prev));
+    }
+    if (i === 0 || i === S.length - 1) el(svg, 'text', { x: W2 - 4, y: y + 4, 'text-anchor': 'end', class: 'k' }, s.value.toFixed(2));
+  });
+})();
+</script>
+
+<!-- step 5: the plan view and the table -->
+<script>
+(function () {
+  var svg = document.getElementById('plan'), Hh = X.heat, W = 620, PW = 410, Hgt = 520, pad = 24;
+  var pts = [];
+  SHOTS.forEach(function (s) { pts.push(s.start, s.finish); });
+  for (var j = 0; j < Hh.ny; j++) for (var i = 0; i < Hh.nx; i++) if (Hh.ep[j * Hh.nx + i] != null) pts.push([Hh.x0 + i * Hh.step, Hh.y0 + j * Hh.step]);
+  var x0 = Math.min.apply(null, pts.map(function (p) { return p[0]; })) - 2, x1 = Math.max.apply(null, pts.map(function (p) { return p[0]; })) + 2;
+  var y0 = Math.min.apply(null, pts.map(function (p) { return p[1]; })) - 2, y1 = Math.max.apply(null, pts.map(function (p) { return p[1]; })) + 2;
+  var sc = Math.min((PW - 2 * pad) / (x1 - x0), (Hgt - 2 * pad) / (y1 - y0));
+  var ox = (PW - sc * (x1 - x0)) / 2, oy = (Hgt - sc * (y1 - y0)) / 2;
+  var px = function (x) { return ox + (x - x0) * sc; }, py = function (y) { return Hgt - oy - (y - y0) * sc; };
+  el(svg, 'rect', { x: 0, y: 0, width: PW, height: Hgt, fill: 'var(--sunk)' });
+  var g = el(svg, 'g', {});
+  for (j = 0; j < Hh.ny; j++) for (i = 0; i < Hh.nx; i++) {
+    var v = Hh.ep[j * Hh.nx + i]; if (v == null) continue;
+    var cx = Hh.x0 + i * Hh.step, cy = Hh.y0 + j * Hh.step;
+    el(g, 'rect', { x: px(cx - Hh.step / 2) - 0.3, y: py(cy + Hh.step / 2) - 0.3, width: Hh.step * sc + 0.6, height: Hh.step * sc + 0.6, fill: rampCss(v) });
+  }
+  // shots: start to finish, outlined so they read on any colour
+  SHOTS.forEach(function (s) {
+    var a = { x1: px(s.start[0]), y1: py(s.start[1]), x2: px(s.finish[0]), y2: py(s.finish[1]) };
+    el(svg, 'line', Object.assign({ stroke: 'var(--sunk)', 'stroke-width': 3.2, opacity: 0.6 }, a));
+    el(svg, 'line', Object.assign({ stroke: 'var(--ink)', 'stroke-width': 1.2, opacity: 0.85 }, a));
+  });
+  // pin
+  el(svg, 'line', { x1: px(X.pin[0]), y1: py(X.pin[1]), x2: px(X.pin[0]), y2: py(X.pin[1]) - 26, stroke: 'var(--ink)', 'stroke-width': 1.5 });
+  el(svg, 'path', { d: 'M' + px(X.pin[0]) + ',' + (py(X.pin[1]) - 26) + ' l14,4 l-14,4 z', fill: 'var(--pin)' });
+  el(svg, 'circle', { cx: px(X.pin[0]), cy: py(X.pin[1]), r: 3.5, fill: 'var(--sunk)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+  SHOTS.forEach(function (s) {
+    el(svg, 'circle', { cx: px(s.start[0]), cy: py(s.start[1]), r: 3.5, fill: 'var(--ink)' });
+    el(svg, 'circle', { cx: px(s.finish[0]), cy: py(s.finish[1]), r: 5, fill: 'none', stroke: 'var(--sunk)', 'stroke-width': 4 });
+    el(svg, 'circle', { cx: px(s.finish[0]), cy: py(s.finish[1]), r: 5, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2 });
+  });
+  // labels in a column to the right, joined to each finish
+  var lab = SHOTS.map(function (s) { return { s: s, y: py(s.finish[1]) }; }).sort(function (a, b) { return a.y - b.y; });
+  var top = 40, gap = 22;
+  lab.forEach(function (l, k) { l.ly = Math.max(k ? lab[k - 1].ly + gap : top, l.y); });
+  var over = lab[lab.length - 1].ly - (Hgt - 30);
+  if (over > 0) lab.forEach(function (l) { l.ly -= over; });
+  lab.forEach(function (l) {
+    var fx = px(l.s.finish[0]) + 6, fy = py(l.s.finish[1]);
+    el(svg, 'path', { d: 'M' + fx + ',' + fy + ' L' + (PW + 8) + ',' + l.ly + ' L' + (PW + 18) + ',' + l.ly, fill: 'none', stroke: 'var(--ink-3)', 'stroke-width': 1 });
+    var t = el(svg, 'text', { x: PW + 24, y: l.ly + 4.5, class: 'k', style: 'font-size:13px' });
+    t.textContent = l.s.player.split(' ').slice(-1)[0] + ' ';
+    var v = el(t, 'tspan', { style: 'font-family:IBM Plex Mono,monospace;font-size:12px;fill:' + (l.s.value > 0 ? 'var(--accent)' : 'var(--pin)') });
+    v.textContent = sg(l.s.value);
+  });
+  // scale bar
+  el(svg, 'line', { x1: 16, x2: 16 + 5 * sc, y1: Hgt - 14, y2: Hgt - 14, stroke: 'var(--ink-2)', 'stroke-width': 2 });
+  el(svg, 'text', { x: 22 + 5 * sc, y: Hgt - 10 }, '5 m');
+  el(svg, 'text', { x: PW - 12, y: 22, 'text-anchor': 'end' }, 'N ↑');
+
+  var rows = SHOTS.slice().sort(function (a, b) { return b.value - a.value; });
+  document.getElementById('shottab').innerHTML =
+    '<thead><tr><th>Player</th><th>Start</th><th>Expected</th><th>Finish</th><th>Putts</th><th>Value</th><th>Strokes</th></tr></thead><tbody>' +
+    rows.map(function (s) {
+      var d = Math.hypot(s.finish[0] - X.pin[0], s.finish[1] - X.pin[1]);
+      return '<tr' + (s.player === 'Brian Harman' ? ' class="sel"' : '') + '><td>' + s.player + '</td><td class="n">' + s.d_pin.toFixed(1) + ' m</td><td class="n">' + s.E.toFixed(2) +
+        '</td><td class="n">' + d.toFixed(1) + ' m</td><td class="n">' + s.putts_after.toFixed(2) + '</td><td class="n ' + (s.value > 0 ? 'up' : 'down') + '">' + sg(s.value) +
+        '</td><td class="n">' + s.strokes + '</td></tr>';
+    }).join('') + '</tbody>';
+})();
+</script>
+
+<!-- step 6: courses -->
+<script>
+(function () {
+  var dec = D.courses.decomposition;
+  document.getElementById('permtab').innerHTML = '<thead><tr><th>Lie</th><th>Permanent SD</th><th>Year-to-year SD</th><th>Permanent share</th></tr></thead><tbody>' +
+    dec.map(function (r) {
+      var nm = r.lie === 'rough minus fairway' ? 'Rough minus fairway' : LIENAME[r.lie];
+      return '<tr><td>' + nm + '</td><td class="n">' + r.sd_permanent.toFixed(3) + '</td><td class="n">' + r.sd_edition.toFixed(3) + '</td><td class="n">' + Math.round(100 * r.permanent_share) + '%</td></tr>';
+    }).join('') + '</tbody>';
+
+  var short = function (n) {
+    return n.replace(/ - THE PLAYERS Stadium Course/, '').replace(/\s*\(.*\)/, '')
+      .replace(/ (Golf Club|Golf Course|Golf Links|Country Club|Golf & Country Club|Golf Resort|Resort|Club & Lodge|Golf Resort & Spa)$/i, '')
+      .replace(/^Arnold Palmer's /, '').slice(0, 30);
+  };
+  var F = D.courses.forecast.filter(function (f) { return f.editions >= 3 && f.rf != null; }).sort(function (a, b) { return b.rf - a.rf; });
+  var svg = document.getElementById('rfplot'), W = 560, L = 190, R = 16, T = 30, rowH = 16, H = T + rowH * F.length + 34;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  var lo = -0.2, hi = 0.2, xs = function (v) { return L + (v - lo) / (hi - lo) * (W - L - R); };
+  [-0.2, -0.1, 0, 0.1, 0.2].forEach(function (v) {
+    el(svg, 'line', { x1: xs(v), x2: xs(v), y1: T - 6, y2: T + rowH * F.length, stroke: v === 0 ? 'var(--ink-3)' : 'var(--rule-soft)' });
+    el(svg, 'text', { x: xs(v), y: T + rowH * F.length + 16, 'text-anchor': 'middle' }, v === 0 ? '0' : sg(v, 1));
+  });
+  el(svg, 'text', { x: L, y: T - 14, class: 't' }, 'harsher rough → to the right, strokes per shot');
+  F.forEach(function (f, i) {
+    var y = T + i * rowH + rowH / 2, a = f.rf - 1.96 * f.rf_se, b = f.rf + 1.96 * f.rf_se;
+    var col = f.course === '005' ? 'var(--ink)' : 'var(--accent)';
+    el(svg, 'text', { x: L - 10, y: y + 4, 'text-anchor': 'end', style: 'font-family:Barlow,sans-serif;font-size:12px;fill:' + (f.course === '005' ? 'var(--ink)' : 'var(--ink-2)') }, short(f.name));
+    el(svg, 'line', { x1: xs(Math.max(lo, a)), x2: xs(Math.min(hi, b)), y1: y, y2: y, stroke: 'var(--ink-3)', 'stroke-width': 1.2, opacity: 0.7 });
+    el(svg, 'circle', { cx: xs(f.rf), cy: y, r: 3.3, fill: col });
+  });
+
+  // history for three courses
+  var C = [['011', 'TPC Sawgrass', 'var(--firm)'], ['023', 'Muirfield Village', 'var(--line)'], ['005', 'Pebble Beach', 'var(--soft)']];
+  var hs = document.getElementById('histplot'), W2 = 700, H2 = 280, L2 = 56, R2 = 20, T2 = 24, B2 = 36;
+  var seasons = [2021, 2022, 2023, 2024, 2025, 2026];
+  var xs2 = function (s) { return L2 + (s - 2021) / 5 * (W2 - L2 - R2); };
+  var lo2 = -0.15, hi2 = 0.3, ys2 = function (v) { return T2 + (hi2 - v) / (hi2 - lo2) * (H2 - T2 - B2); };
+  [-0.1, 0, 0.1, 0.2, 0.3].forEach(function (v) {
+    el(hs, 'line', { x1: L2, x2: W2 - R2, y1: ys2(v), y2: ys2(v), stroke: v === 0 ? 'var(--ink-3)' : 'var(--rule-soft)' });
+    el(hs, 'text', { x: L2 - 8, y: ys2(v) + 4, 'text-anchor': 'end' }, v === 0 ? '0' : sg(v, 1));
+  });
+  seasons.forEach(function (s) { el(hs, 'text', { x: xs2(s), y: H2 - B2 + 18, 'text-anchor': 'middle' }, s); });
+  el(hs, 'text', { x: L2, y: T2 - 10, class: 't' }, 'Rough minus fairway, strokes per shot');
+  var key = document.getElementById('histkey');
+  C.forEach(function (c, ci) {
+    var r = D.courses.history.filter(function (h) { return h.course === c[0]; }).sort(function (a, b) { return a.season - b.season; });
+    var off = (ci - 1) * 6;
+    r.forEach(function (h) {
+      el(hs, 'line', { x1: xs2(h.season) + off, x2: xs2(h.season) + off, y1: ys2(Math.min(hi2, h.raw + 1.96 * h.se)), y2: ys2(Math.max(lo2, h.raw - 1.96 * h.se)), stroke: c[2], opacity: 0.35, 'stroke-width': 1.5 });
+      el(hs, 'circle', { cx: xs2(h.season) + off, cy: ys2(h.raw), r: 3, fill: c[2], opacity: 0.7 });
+    });
+    el(hs, 'path', { d: r.map(function (h, i) { return (i ? 'L' : 'M') + (xs2(h.season) + off) + ',' + ys2(h.smoothed); }).join(''), fill: 'none', stroke: c[2], 'stroke-width': 2.4 });
+    key.insertAdjacentHTML('beforeend', '<span><i style="background:' + c[2] + '"></i>' + c[1] + '</span>');
+  });
+})();
+</script>
+
+<!-- step 7: players -->
+<script>
+(function () {
+  var P = D.players;
+  var svg = document.getElementById('players'), W = 700, H = 340, L = 64, R = 20, T = 30, B = 62;
+  var lo = -0.8, hi = 0.8;
+  var x = function (i) { return L + (i / (P.length - 1)) * (W - L - R); };
+  var y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+  [-0.8, -0.4, 0, 0.4, 0.8].forEach(function (v) {
+    el(svg, 'line', { x1: L, y1: y(v), x2: W - R, y2: y(v), stroke: v === 0 ? 'var(--ink-3)' : 'var(--rule-soft)' });
+    el(svg, 'text', { x: L - 10, y: y(v) + 4, 'text-anchor': 'end' }, v === 0 ? '0' : sg(v, 1));
+  });
+  P.forEach(function (p, i) {
+    el(svg, 'line', { x1: x(i), y1: y(p.total - 1.96 * p.se), x2: x(i), y2: y(p.total + 1.96 * p.se), stroke: 'var(--ink-3)', 'stroke-width': 0.8, opacity: 0.45 });
+  });
+  P.forEach(function (p, i) {
+    var hm = p.name === 'Brian Harman';
+    el(svg, 'circle', { cx: x(i), cy: y(p.total), r: hm ? 4 : 1.8, fill: hm ? 'var(--ink)' : 'var(--accent)' });
+    if (hm) el(svg, 'text', { x: x(i) + 8, y: y(p.total) - 8, class: 'k' }, 'Harman ' + sg(p.total));
+  });
+  el(svg, 'text', { x: L, y: H - 34, class: 't' }, 'best short game → worst, by model estimate');
+  el(svg, 'text', { x: L, y: T - 12, class: 't' }, 'Strokes gained per round vs the field');
+  [[0, 'start'], [P.length - 1, 'end']].forEach(function (pr) {
+    var i = pr[0];
+    el(svg, 'text', { x: x(i) + (pr[1] === 'start' ? 6 : -6), y: y(P[i].total) + (pr[1] === 'start' ? -10 : 18), 'text-anchor': pr[1], class: 'k' }, P[i].name);
+  });
+  var excl = P.filter(function (p) { return Math.abs(p.total) > 1.96 * p.se; }).length;
+  var hr = P.findIndex(function (p) { return p.name === 'Brian Harman'; });
+  document.getElementById('pcap').innerHTML = P.length + ' players with at least 500 shots, in strokes per round against the field. The best, <b>' +
+    P[0].name + ' ' + sg(P[0].total) + '</b>, gains about half a stroke a round around the greens. <b>' + excl + ' of ' + P.length +
+    '</b> intervals exclude zero. Harman ranks ' + ord(hr + 1) + '.';
+
+  var R2 = P.map(function (p, i) {
+    return { v: [i + 1, p.name, p.seasons, p.shots, p.total, p.total - 1.96 * p.se, p.nonbunker, p.bunker], hi: p.total + 1.96 * p.se,
+             key: p.name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() };
+  });
+  var body = document.querySelector('#ptab tbody'), find = document.getElementById('pfind');
+  var count = document.getElementById('pcount'), ths = document.querySelectorAll('#ptab th');
+  var sortK = 0, dir = 1;
+  function draw() {
+    var q = find.value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    var rows = R2.filter(function (r) { return !q || r.key.indexOf(q) >= 0; });
+    rows.sort(function (a, b) { var p = a.v[sortK], q2 = b.v[sortK]; return (typeof p === 'string' ? p.localeCompare(q2) : p - q2) * dir; });
+    body.innerHTML = rows.map(function (r) {
+      var v = r.v, cls = v[5] > 0 ? 'n up' : r.hi < 0 ? 'n down' : 'n';
+      var nm = v[1].replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      return '<tr><td class="n">' + v[0] + '</td><td class="nm">' + nm + '</td><td class="n">' + v[2] + '</td><td class="n">' + v[3].toLocaleString('en-US') +
+        '</td><td class="' + cls + '">' + sg(v[4]) + '</td><td class="n">' + sg(v[5]) + ' – ' + sg(r.hi) + '</td><td class="n">' + sg(v[6]) + '</td><td class="n">' + sg(v[7]) + '</td></tr>';
+    }).join('');
+    count.textContent = rows.length === R2.length ? R2.length + ' players' : rows.length + ' of ' + R2.length + ' players';
+    ths.forEach(function (th) { if (+th.dataset.k === sortK) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+  }
+  ths.forEach(function (th) {
+    th.addEventListener('click', function () {
+      var k = +th.dataset.k;
+      if (k === sortK) dir = -dir; else { sortK = k; dir = (k === 1 || k === 0) ? 1 : -1; }
+      draw();
+    });
+  });
+  find.addEventListener('input', draw);
+  draw();
+})();
+</script>
+
+<!-- step 1: the shot chips and summary (work without the 3D view) -->
+<script>
+var selectShot = (function () {
+  var chips = document.getElementById('chips'), sum = document.getElementById('sum'), listeners = [];
+  SHOTS.forEach(function (s, i) {
+    var b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = s.player + '<span class="' + (s.value > 0 ? 'up' : 'down') + '">' + sg(s.value) + '</span>';
+    b.addEventListener('click', function () { select(i); });
+    chips.appendChild(b);
+  });
+  function select(i) {
+    var s = SHOTS[i], d = Math.hypot(s.finish[0] - X.pin[0], s.finish[1] - X.pin[1]);
+    chips.querySelectorAll('button').forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+    sum.innerHTML =
+      '<div><p class="lbl">Start</p><b>' + s.E.toFixed(2) + '</b><small>expected strokes, bunker, ' + s.d_pin.toFixed(1) + ' m from the hole</small></div>' +
+      '<div><p class="lbl">Finish</p><b>' + s.putts_after.toFixed(2) + '</b><small>expected putts, ' + d.toFixed(1) + ' m from the hole</small></div>' +
+      '<div><p class="lbl">Shot value</p><b class="' + (s.value > 0 ? 'up' : 'down') + '">' + sg(s.value) + '</b><small>' + s.E.toFixed(2) + ' − 1 − ' + s.putts_after.toFixed(2) + '</small></div>' +
+      '<div><p class="lbl">Score</p><b>' + s.strokes + '</b><small>strokes from the bunker, ' + (s.stroke - 1 + s.strokes) + ' on the hole</small></div>';
+    listeners.forEach(function (f) { f(i); });
+  }
+  select(HARMAN);
+  return { select: select, on: function (f) { listeners.push(f); } };
+})();
+</script>
+
+<!-- step 1: the 3D view -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babylonjs/8.52.1/babylon.min.js"></script>
+<script>
+(function () {
+  var msg = document.getElementById('vmsg'), canvas = document.getElementById('view'), tagHost = document.getElementById('tags');
+  function fail(t) { msg.textContent = t; msg.style.display = 'flex'; }
+  if (!window.BABYLON) { fail('The 3D view could not load. The plan in step 5 shows the same shots.'); return; }
+  var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var V3 = function (x, y, z) { return new BABYLON.Vector3(x, z, y); };   // mesh (east, north, up) -> scene (x, y up, z)
+
+  // a mesh as JSON: positions, normals, indices as base64 Float32 / Float32 / Uint32. Mesh metres: x east, y north, z up.
+  function unpack(j) {
+    var arr = function (b64, T) { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new T(u.buffer); };
+    return { pos: arr(j.pos, Float32Array), nrm: arr(j.nrm, Float32Array), idx: arr(j.idx, Uint32Array) };
+  }
+  // the hole's photo: a rotated world file, lines 7-8 the raster size
+  var T = X.tfw, TA = T[0], TD = T[1], TB = T[2], TE = T[3], TC = T[4], TF = T[5], TW = T[6], TH = T[7], TDET = TA * TE - TB * TD;
+  function photoUV(x, y) { return [(TE * (x - TC) - TB * (y - TF)) / TDET / TW, 1 - (-TD * (x - TC) + TA * (y - TF)) / TDET / TH]; }
+
+  Promise.all([fetch('terrain07.json'), fetch('green07.json'), fetch('terrain07.jpg')]).then(function (rs) {
+    rs.forEach(function (r) { if (!r.ok) throw new Error(r.url); });
+    return Promise.all([rs[0].json(), rs[1].json(), rs[2].blob()]);
+  }).then(function (a) { build(unpack(a[0]), unpack(a[1]), a[2]); })
+    .catch(function () { fail('The 3D view could not load. The plan in step 5 shows the same shots.'); });
+
+  function build(terrain, green, jpg) {
+    var engine;
+    try { engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: true }); }
+    catch (e) { fail('This browser cannot show 3D. The plan in step 5 shows the same shots.'); return; }
+    var scene = new BABYLON.Scene(engine);
+    var bg = BABYLON.Color3.FromHexString('#0B100E');
+    scene.clearColor = new BABYLON.Color4(bg.r, bg.g, bg.b, 1);
+    var PIN = V3(X.pin[0], X.pin[1], X.pin[2]);
+
+    var url = URL.createObjectURL(jpg);
+    var photo = new BABYLON.Texture(url, scene, { noMipmap: false, invertY: true, samplingMode: BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
+      onLoad: function () { URL.revokeObjectURL(url); msg.style.display = 'none'; } });
+    photo.wrapU = photo.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE; photo.anisotropicFilteringLevel = 8;
+
+    // expected putts as a texture, one texel per sampled cell, spread two cells past the green so the edge is coloured
+    var H = X.heat, data = new Uint8Array(H.nx * H.ny * 4), val = H.ep.slice();
+    for (var pass = 0; pass < 3; pass++) {
+      var nv = val.slice();
+      for (var j = 0; j < H.ny; j++) for (var i = 0; i < H.nx; i++) {
+        if (val[j * H.nx + i] != null) continue;
+        var s = 0, n = 0;
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+          var ii = i + d[0], jj = j + d[1];
+          if (ii >= 0 && jj >= 0 && ii < H.nx && jj < H.ny && val[jj * H.nx + ii] != null) { s += val[jj * H.nx + ii]; n++; }
+        });
+        if (n) nv[j * H.nx + i] = s / n;
+      }
+      val = nv;
+    }
+    val.forEach(function (v, k) {
+      var c = v == null ? [0, 0, 0] : rampRGB(v);
+      data[4 * k] = c[0]; data[4 * k + 1] = c[1]; data[4 * k + 2] = c[2]; data[4 * k + 3] = v == null ? 0 : 255;
+    });
+    var heatTex = BABYLON.RawTexture.CreateRGBATexture(data, H.nx, H.ny, scene, false, false, BABYLON.Texture.BILINEAR_SAMPLINGMODE);
+    heatTex.wrapU = heatTex.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
+
+    BABYLON.Effect.ShadersStore.sgGroundVertexShader = [
+      'precision highp float;',
+      'attribute vec3 position; attribute vec3 normal; attribute vec2 uv;',
+      'uniform mat4 world; uniform mat4 worldViewProjection;',
+      'varying vec3 vNormal; varying vec2 vUV; varying vec3 vPos;',
+      'void main() { vNormal = normalize(mat3(world) * normal); vUV = uv; vPos = (world * vec4(position, 1.0)).xyz;',
+      '  gl_Position = worldViewProjection * vec4(position, 1.0); }'].join('\n');
+    BABYLON.Effect.ShadersStore.sgGroundFragmentShader = [
+      'precision highp float;',
+      'varying vec3 vNormal; varying vec2 vUV; varying vec3 vPos;',
+      'uniform sampler2D photo; uniform sampler2D heat; uniform vec3 lightDir; uniform vec3 bg;',
+      'uniform vec2 center; uniform float fadeR; uniform vec4 heatBox; uniform float heatOn;',
+      'void main() {',
+      '  float light = 0.72 + 0.28 * max(dot(normalize(vNormal), normalize(lightDir)), 0.0);',
+      '  vec2 q = abs(vUV * 2.0 - 1.0) - 0.95; float sdf = length(max(q, 0.0)) - 0.05;',
+      '  float inPhoto = 1.0 - smoothstep(-0.03, 0.0, sdf);',
+      '  vec3 col = mix(bg * 1.6, texture2D(photo, clamp(vUV, 0.001, 0.999)).rgb, inPhoto) * light;',
+      '  vec4 h = texture2D(heat, (vPos.xz - heatBox.xy) / heatBox.zw);',
+      '  col = mix(col, h.rgb * (0.82 + 0.18 * light), h.a * heatOn * 0.88);',
+      '  col = mix(col, bg, smoothstep(fadeR * 0.5, fadeR, distance(vPos.xz, center)));',
+      '  gl_FragColor = vec4(col, 1.0);',
+      '}'].join('\n');
+    function groundMat(name, heatOn) {
+      var m = new BABYLON.ShaderMaterial(name, scene, { vertex: 'sgGround', fragment: 'sgGround' }, {
+        attributes: ['position', 'normal', 'uv'],
+        uniforms: ['world', 'worldViewProjection', 'lightDir', 'bg', 'center', 'fadeR', 'heatBox', 'heatOn'], samplers: ['photo', 'heat'] });
+      m.setTexture('photo', photo); m.setTexture('heat', heatTex);
+      m.setVector3('lightDir', new BABYLON.Vector3(-0.45, 1.0, 0.35)); m.setColor3('bg', bg);
+      m.setVector2('center', new BABYLON.Vector2(PIN.x, PIN.z)); m.setFloat('fadeR', 78);
+      m.setVector4('heatBox', new BABYLON.Vector4(H.x0 - H.step / 2, H.y0 - H.step / 2, H.nx * H.step, H.ny * H.step));
+      m.setFloat('heatOn', heatOn); m.backFaceCulling = false;
+      return m;
+    }
+    function mesh(name, g) {
+      var n = g.pos.length / 3, P = new Float32Array(n * 3), N = new Float32Array(n * 3), UV = new Float32Array(n * 2);
+      for (var i = 0; i < n; i++) {
+        var x = g.pos[3 * i], y = g.pos[3 * i + 1], z = g.pos[3 * i + 2];
+        P[3 * i] = x; P[3 * i + 1] = z; P[3 * i + 2] = y;
+        if (g.nrm) { N[3 * i] = g.nrm[3 * i]; N[3 * i + 1] = g.nrm[3 * i + 2]; N[3 * i + 2] = g.nrm[3 * i + 1]; }
+        var uv = photoUV(x, y); UV[2 * i] = uv[0]; UV[2 * i + 1] = uv[1];
+      }
+      var m = new BABYLON.Mesh(name, scene), vd = new BABYLON.VertexData();
+      vd.positions = P; vd.indices = g.idx; vd.uvs = UV;
+      if (!g.nrm) BABYLON.VertexData.ComputeNormals(P, g.idx, N);
+      vd.normals = N; vd.applyToMesh(m); m.isPickable = false;
+      return m;
+    }
+    // The terrain mesh rises through the green in places; leave out its triangles that sit on the green.
+    var onGreen = function (x, y) {
+      var i = Math.round((x - H.x0) / H.step), j = Math.round((y - H.y0) / H.step);
+      if (i < 0 || j < 0 || i >= H.nx || j >= H.ny) return false;
+      if (H.ep[j * H.nx + i] != null) return true;
+      var n = 0;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var v = H.ep[(j + d[1]) * H.nx + i + d[0]]; if (v != null) n++; });
+      return n >= 3;
+    };
+    var I = terrain.idx, keep = [], Pt = terrain.pos;
+    for (var t = 0; t < I.length; t += 3) {
+      var cx = (Pt[3 * I[t]] + Pt[3 * I[t + 1]] + Pt[3 * I[t + 2]]) / 3, cy = (Pt[3 * I[t] + 1] + Pt[3 * I[t + 1] + 1] + Pt[3 * I[t + 2] + 1]) / 3;
+      if (!onGreen(cx, cy)) keep.push(I[t], I[t + 1], I[t + 2]);
+    }
+    terrain.idx = new Uint32Array(keep);
+    mesh('terrain', terrain).material = groundMat('terrainMat', 0);
+    var gMat = groundMat('greenMat', 1); gMat.zOffset = -4;
+    mesh('green', green).material = gMat;
+
+    function flat(name, hex, alpha) {
+      var m = new BABYLON.StandardMaterial(name, scene), c = BABYLON.Color3.FromHexString(hex);
+      m.emissiveColor = c; m.diffuseColor = c; m.disableLighting = true; if (alpha != null) m.alpha = alpha;
+      return m;
+    }
+    // the pin
+    var pin = new BABYLON.TransformNode('pin', scene);
+    var cup = BABYLON.MeshBuilder.CreateDisc('cup', { radius: 0.054, tessellation: 24 }, scene);
+    cup.rotation.x = Math.PI / 2; cup.position.y = 0.01; cup.material = flat('cupMat', '#050505'); cup.material.zOffset = -8;
+    var stick = BABYLON.MeshBuilder.CreateCylinder('stick', { height: 2.13, diameter: 0.025 }, scene);
+    stick.position.y = 2.13 / 2; stick.material = flat('stickMat', '#f2f2ee');
+    var flag = BABYLON.MeshBuilder.CreatePlane('flag', { width: 0.5, height: 0.35 }, scene);
+    flag.position.set(0.25, 2.13 - 0.18, 0); flag.material = flat('flagMat', '#e8483b'); flag.material.backFaceCulling = false;
+    flag.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y;
+    [cup, stick, flag].forEach(function (m) { m.parent = pin; m.isPickable = false; });
+    pin.position.copyFrom(PIN);
+
+    // the shots: start ball, finish ball, and an arc drawn between them
+    var mOn = flat('on', '#ffffff'), mOff = flat('off', '#c9d3cf', 0.45), mFin = flat('fin', '#E3CE8B');
+    var mRing = flat('ring', '#E3CE8B');
+    var S = SHOTS.map(function (s, i) {
+      var a = V3(s.start[0], s.start[1], s.start[2] + 0.03), b = V3(s.finish[0], s.finish[1], s.finish[2] + 0.03);
+      var d = BABYLON.Vector3.Distance(a, b), h = 0.8 + 0.12 * d, path = [];
+      for (var k = 0; k <= 40; k++) { var t = k / 40, p = BABYLON.Vector3.Lerp(a, b, t); p.y += h * 4 * t * (1 - t); path.push(p); }
+      var tube = BABYLON.MeshBuilder.CreateTube('arc' + i, { path: path, radius: 0.03, tessellation: 8 }, scene);
+      var sb = BABYLON.MeshBuilder.CreateSphere('s' + i, { diameter: 0.12, segments: 10 }, scene); sb.position.copyFrom(a);
+      var fb = BABYLON.MeshBuilder.CreateSphere('f' + i, { diameter: 0.12, segments: 10 }, scene); fb.position.copyFrom(b);
+      [tube, sb, fb].forEach(function (m) { m.isPickable = false; });
+      return { tube: tube, sb: sb, fb: fb, a: a, b: b };
+    });
+    var ring = BABYLON.MeshBuilder.CreateTorus('ring', { diameter: 0.5, thickness: 0.05, tessellation: 32 }, scene);
+    ring.material = mRing; ring.isPickable = false;
+
+    var camera = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2, 1, 30, PIN.clone(), scene);
+    camera.minZ = 0.1; camera.maxZ = 2000; camera.fov = 0.8;
+    camera.lowerRadiusLimit = 2; camera.upperRadiusLimit = 160; camera.upperBetaLimit = 1.5;
+    camera.wheelDeltaPercentage = 0.01; camera.pinchDeltaPercentage = 0.004;
+    camera.panningSensibility = 120; camera.panningAxis = new BABYLON.Vector3(1, 0, 1);
+    camera.attachControl(canvas, true);
+    // the page scrolls past the view, so the wheel zooms only once the view has been clicked
+    canvas.addEventListener('wheel', function (e) { if (document.activeElement !== canvas) e.stopImmediatePropagation(); }, { capture: true });
+    canvas.addEventListener('pointerdown', function () { canvas.focus({ preventScroll: true }); });
+
+    var cur = HARMAN, mode = 'behind';
+    function viewOf(name) {
+      var s = S[cur], A = s.a, dir = PIN.subtract(A); dir.y = 0; var len = dir.length(); dir.normalize();
+      var right = new BABYLON.Vector3(dir.z, 0, -dir.x), up = new BABYLON.Vector3(0, 1, 0), mid = A.add(PIN).scale(0.5);
+      var v = {
+        behind: [A.add(dir.scale(len * 0.55)), A.subtract(dir.scale(7)).add(up.scale(4.5)).add(right.scale(0.8))],
+        above: [mid.add(dir.scale(len * 0.15)), mid.add(dir.scale(len * 0.1 - 2)).add(up.scale(len * 2.6 + 8))],
+        side: [mid, mid.add(right.scale(len * 1.3 + 6)).add(up.scale(len * 0.5 + 3))]
+      }[name];
+      var off = v[1].subtract(v[0]), rad = off.length();
+      return { target: v[0], alpha: Math.atan2(off.z, off.x), beta: Math.acos(Math.max(-1, Math.min(1, off.y / rad))), radius: rad };
+    }
+    function flyTo(name, instant) {
+      var v = viewOf(name);
+      if (instant || REDUCED) { camera.target = v.target.clone(); camera.alpha = v.alpha; camera.beta = v.beta; camera.radius = v.radius; return; }
+      var ease = new BABYLON.CubicEase(); ease.setEasingMode(BABYLON.EasingFunction.EASINGMODE_EASEINOUT);
+      var a = camera.alpha, t = v.alpha;
+      while (t - a > Math.PI) t -= 2 * Math.PI;
+      while (t - a < -Math.PI) t += 2 * Math.PI;
+      [['target', camera.target.clone(), v.target], ['alpha', a, t], ['beta', camera.beta, v.beta], ['radius', camera.radius, v.radius]].forEach(function (k) {
+        BABYLON.Animation.CreateAndStartAnimation('fly-' + k[0], camera, k[0], 60, 45, k[1], k[2], BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease);
+      });
+    }
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mode = b.dataset.view;
+        document.querySelectorAll('[data-view]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        flyTo(mode);
+      });
+    });
+    var heatBtn = document.getElementById('heatbtn');
+    heatBtn.addEventListener('click', function () {
+      var on = heatBtn.getAttribute('aria-pressed') !== 'true';
+      heatBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); gMat.setFloat('heatOn', on ? 1 : 0);
+    });
+
+    // labels over the view for the chosen shot
+    var tStart = document.createElement('div'), tFin = document.createElement('div');
+    tStart.className = 'tag'; tFin.className = 'tag fin'; tagHost.appendChild(tStart); tagHost.appendChild(tFin);
+    function show(i) {
+      var before = cur; cur = i;
+      S.forEach(function (o, k) { var on = k === i; o.tube.material = on ? mOn : mOff; o.sb.material = on ? mOn : mOff; o.fb.material = on ? mFin : mOff; });
+      ring.position.copyFrom(S[i].b); ring.position.y += 0.01;
+      var s = SHOTS[i];
+      tStart.innerHTML = s.player.split(' ').slice(-1)[0] + ' <b>' + s.E.toFixed(2) + '</b>';
+      tFin.innerHTML = '<b>' + s.putts_after.toFixed(2) + '</b> putts';
+      if (before !== i || !started) flyTo(mode, !started);
+    }
+    var started = false;
+    selectShot.on(show); show(HARMAN); started = true;
+
+    function place(tag, p) {
+      var w = engine.getRenderWidth(), h = engine.getRenderHeight();
+      var q = BABYLON.Vector3.Project(p, BABYLON.Matrix.Identity(), scene.getTransformMatrix(), camera.viewport.toGlobal(w, h));
+      var k = canvas.clientWidth / w;
+      if (q.z < 0 || q.z > 1) { tag.style.display = 'none'; return; }
+      tag.style.display = ''; tag.style.left = (q.x * k) + 'px'; tag.style.top = (q.y * k) + 'px';
+    }
+    scene.onBeforeRenderObservable.add(function () {
+      var d = BABYLON.Vector3.Distance(camera.position, PIN), sc = Math.max(1, Math.min(6, d / 18));
+      pin.scaling.set(Math.max(1, d / 40), Math.max(1, d / 40), Math.max(1, d / 40));
+      S.forEach(function (o) { o.sb.scaling.set(sc, sc, sc); o.fb.scaling.set(sc, sc, sc); });
+      ring.scaling.set(sc, sc, sc);
+    });
+    scene.onAfterRenderObservable.add(function () {
+      place(tStart, S[cur].a.add(new BABYLON.Vector3(0, 0.3, 0)));
+      place(tFin, S[cur].b.add(new BABYLON.Vector3(0, 0.3, 0)));
+    });
+
+    var visible = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(canvas);
+    engine.runRenderLoop(function () { if (visible) scene.render(); });
+    window.addEventListener('resize', function () { engine.resize(); });
+  }
+})();
+</script>
+</body>
+</html>
